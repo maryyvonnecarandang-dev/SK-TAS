@@ -196,16 +196,26 @@ public SecurityFilterChain securityFilterChain(
         "SECRETARY"
 )
 
+
 // Audit trail permissions
 .requestMatchers(
         HttpMethod.GET,
         "/api/audit"
 ).hasRole("CHAIRPERSON")
 
-                .anyRequest().denyAll()
-            )
+// Financial anomaly detection permissions
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/anomalies"
+).hasAnyRole(
+        "CHAIRPERSON",
+        "TREASURER"
+)
+            
 
-            // Track authenticated sessions
+.anyRequest().denyAll()
+            )
+// Track authenticated sessions
 .sessionManagement(session -> session
         .maximumSessions(-1)
         .sessionRegistry(sessionRegistry)
