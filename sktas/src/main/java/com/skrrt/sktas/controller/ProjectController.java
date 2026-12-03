@@ -2,11 +2,17 @@
 package com.skrrt.sktas.controller;
 
 import com.skrrt.sktas.model.Project;
+import com.skrrt.sktas.model.AuditAction;
+
 import com.skrrt.sktas.repository.ProjectRepository;
 import com.skrrt.sktas.repository.ExpenseRepository;
 import com.skrrt.sktas.repository.FeedbackRepository;
 
+import com.skrrt.sktas.service.AuditService;
+import com.skrrt.sktas.security.SktasUserDetails;
+
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,16 +28,19 @@ public class ProjectController {
     private final ProjectRepository projectRepository;
     private final ExpenseRepository expenseRepository;
     private final FeedbackRepository feedbackRepository;
+    private final AuditService auditService;
 
     // Constructor
     public ProjectController(
             ProjectRepository projectRepository,
             ExpenseRepository expenseRepository,
-            FeedbackRepository feedbackRepository) {
+            FeedbackRepository feedbackRepository,
+            AuditService auditService) {
 
         this.projectRepository = projectRepository;
         this.expenseRepository = expenseRepository;
         this.feedbackRepository = feedbackRepository;
+        this.auditService = auditService;
     }
 
     // READ - Retrieve all projects
@@ -44,12 +53,35 @@ public class ProjectController {
     // CREATE - Add a project
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Project createProject(
-            @RequestBody Project project) {
+            @RequestBody Project project,
+            @AuthenticationPrincipal
+                    SktasUserDetails principal) {
 
         validateProject(project);
 
-        return projectRepository.save(project);
+        if (project.getProjectId() != null) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Project ID must not be supplied during creation");
+        }
+
+        Project savedProject =
+                projectRepository.save(project);
+
+        auditService.recordAction(
+                principal.getUserId(),
+                AuditAction.PROJECT_CREATED,
+                savedProject.getProjectId(),
+                "Project created. Allocated budget: "
+                        + savedProject.getAllocatedBudget()
+                        + "; Status: "
+                        + savedProject.getStatus()
+        );
+
+        return savedProject;
     }
 
     // READ - Retrieve a specific project
@@ -68,7 +100,9 @@ public class ProjectController {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Project updateProject(
             @PathVariable Long id,
-            @RequestBody Project updatedProject) {
+            @RequestBody Project updatedProject,
+            @AuthenticationPrincipal
+                    SktasUserDetails principal) {
 
         validateProject(updatedProject);
 
@@ -86,6 +120,12 @@ public class ProjectController {
                     "Allocated budget cannot be lower than recorded expenses");
         }
 
+        BigDecimal previousBudget =
+                project.getAllocatedBudget();
+
+        String previousStatus =
+                project.getStatus();
+
         project.setProjectName(
                 updatedProject.getProjectName());
 
@@ -98,14 +138,30 @@ public class ProjectController {
         project.setStatus(
                 updatedProject.getStatus());
 
-        return projectRepository.save(project);
+        Project savedProject =
+                projectRepository.save(project);
+
+        auditService.recordAction(
+                principal.getUserId(),
+                AuditAction.PROJECT_UPDATED,
+                id,
+                "Budget: " + previousBudget
+                        + " -> " + savedProject.getAllocatedBudget()
+                        + "; Status: " + previousStatus
+                        + " -> " + savedProject.getStatus()
+        );
+
+        return savedProject;
     }
 
     // DELETE - Remove a project
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void deleteProject(@PathVariable Long id) {
+    public void deleteProject(
+            @PathVariable Long id,
+            @AuthenticationPrincipal
+                    SktasUserDetails principal) {
 
         Project project = findProjectForUpdate(id);
 
@@ -126,7 +182,20 @@ public class ProjectController {
                     "Cannot delete a project with resident feedback");
         }
 
+        String details =
+                "Project deleted. Allocated budget: "
+                        + project.getAllocatedBudget()
+                        + "; Status: "
+                        + project.getStatus();
+
         projectRepository.delete(project);
+
+        auditService.recordAction(
+                principal.getUserId(),
+                AuditAction.PROJECT_DELETED,
+                id,
+                details
+        );
     }
 
     // Helper - Find and lock a project

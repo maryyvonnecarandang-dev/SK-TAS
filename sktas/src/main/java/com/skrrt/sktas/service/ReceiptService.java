@@ -1,6 +1,8 @@
+
 package com.skrrt.sktas.service;
 
 import com.skrrt.sktas.model.Receipt;
+import com.skrrt.sktas.model.AuditAction;
 import com.skrrt.sktas.dto.ReceiptResponse;
 import com.skrrt.sktas.repository.ReceiptRepository;
 import com.skrrt.sktas.repository.ExpenseRepository;
@@ -23,15 +25,19 @@ public class ReceiptService {
 
     private final ReceiptRepository receiptRepository;
     private final ExpenseRepository expenseRepository;
+    private final AuditService auditService;
 
     public ReceiptService(
             ReceiptRepository receiptRepository,
-            ExpenseRepository expenseRepository) {
+            ExpenseRepository expenseRepository,
+            AuditService auditService) {
 
         this.receiptRepository = receiptRepository;
         this.expenseRepository = expenseRepository;
+        this.auditService = auditService;
     }
 
+    // Upload a supporting receipt
     @Transactional
     public ReceiptResponse uploadReceipt(
             Long expenseId,
@@ -39,6 +45,7 @@ public class ReceiptService {
             MultipartFile file) {
 
         if (file == null || file.isEmpty()) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Receipt file is required"
@@ -46,13 +53,15 @@ public class ReceiptService {
         }
 
         if (file.getSize() > MAX_FILE_SIZE) {
+
             throw new ResponseStatusException(
                     HttpStatus.CONTENT_TOO_LARGE,
                     "File must not exceed 5 MiB"
             );
         }
 
-        String fileName = file.getOriginalFilename();
+        String fileName =
+                file.getOriginalFilename();
 
         if (fileName == null ||
                 !fileName.matches(
@@ -68,8 +77,11 @@ public class ReceiptService {
         byte[] fileData;
 
         try {
+
             fileData = file.getBytes();
+
         } catch (IOException exception) {
+
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "Unable to read receipt file"
@@ -88,6 +100,7 @@ public class ReceiptService {
         String contentType =
                 validateFileType(fileName, fileData);
 
+        // Find and lock the associated expense
         expenseRepository.findByIdForUpdate(expenseId)
                 .orElseThrow(() ->
                         new ResponseStatusException(
@@ -107,14 +120,28 @@ public class ReceiptService {
         Receipt savedReceipt =
                 receiptRepository.save(receipt);
 
+        // Record receipt upload
+        auditService.recordAction(
+                uploadedBy,
+                AuditAction.RECEIPT_UPLOADED,
+                savedReceipt.getReceiptId(),
+                "Receipt uploaded. Expense ID: "
+                        + expenseId
+                        + "; Type: " + contentType
+                        + "; Size: "
+                        + fileData.length + " bytes"
+        );
+
         return toResponse(savedReceipt);
     }
 
+    // Retrieve receipts associated with an expense
     @Transactional(readOnly = true)
     public List<ReceiptResponse> getReceiptsByExpense(
             Long expenseId) {
 
         if (!expenseRepository.existsById(expenseId)) {
+
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
                     "Expense not found"
@@ -125,6 +152,7 @@ public class ReceiptService {
                 .findReceiptsByExpenseId(expenseId);
     }
 
+    // Retrieve an individual receipt
     @Transactional(readOnly = true)
     public Receipt getReceipt(Long receiptId) {
 
@@ -137,6 +165,7 @@ public class ReceiptService {
                 );
     }
 
+    // Validate file extension and signature
     private String validateFileType(
             String fileName,
             byte[] data) {
@@ -172,17 +201,20 @@ public class ReceiptService {
         );
     }
 
+    // Check file signature
     private boolean startsWith(
             byte[] data,
             int... signature) {
 
         if (data.length < signature.length) {
+
             return false;
         }
 
         for (int i = 0; i < signature.length; i++) {
 
             if ((data[i] & 0xFF) != signature[i]) {
+
                 return false;
             }
         }
@@ -190,6 +222,7 @@ public class ReceiptService {
         return true;
     }
 
+    // Convert entity into response DTO
     private ReceiptResponse toResponse(Receipt receipt) {
 
         return new ReceiptResponse(

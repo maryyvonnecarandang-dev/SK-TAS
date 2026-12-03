@@ -2,9 +2,12 @@ package com.skrrt.sktas.service;
 
 import com.skrrt.sktas.model.Suggestion;
 import com.skrrt.sktas.model.SuggestionStatus;
+import com.skrrt.sktas.model.AuditAction;
+
 import com.skrrt.sktas.dto.CreateSuggestionRequest;
 import com.skrrt.sktas.dto.ReviewSuggestionRequest;
 import com.skrrt.sktas.dto.SuggestionResponse;
+
 import com.skrrt.sktas.repository.SuggestionRepository;
 
 import org.springframework.stereotype.Service;
@@ -19,13 +22,17 @@ import java.util.List;
 public class SuggestionService {
 
     private final SuggestionRepository suggestionRepository;
+    private final AuditService auditService;
 
     public SuggestionService(
-            SuggestionRepository suggestionRepository) {
+            SuggestionRepository suggestionRepository,
+            AuditService auditService) {
 
         this.suggestionRepository = suggestionRepository;
+        this.auditService = auditService;
     }
 
+    // Submit a community suggestion
     @Transactional
     public SuggestionResponse createSuggestion(
             Long residentId,
@@ -51,11 +58,21 @@ public class SuggestionService {
                 request.description().strip()
         );
 
-        return toResponse(
-                suggestionRepository.save(suggestion)
+        Suggestion savedSuggestion =
+                suggestionRepository.save(suggestion);
+
+        // Record suggestion submission
+        auditService.recordAction(
+                residentId,
+                AuditAction.SUGGESTION_CREATED,
+                savedSuggestion.getSuggestionId(),
+                "Community suggestion submitted. Status: PENDING"
         );
+
+        return toResponse(savedSuggestion);
     }
 
+    // Retrieve approved suggestions
     @Transactional(readOnly = true)
     public List<SuggestionResponse> getApprovedSuggestions() {
 
@@ -67,6 +84,7 @@ public class SuggestionService {
                 .toList();
     }
 
+    // Retrieve a resident's own suggestions
     @Transactional(readOnly = true)
     public List<SuggestionResponse> getMySuggestions(
             Long residentId) {
@@ -79,6 +97,7 @@ public class SuggestionService {
                 .toList();
     }
 
+    // Retrieve all suggestions for officer review
     @Transactional(readOnly = true)
     public List<SuggestionResponse> getAllSuggestions() {
 
@@ -89,6 +108,7 @@ public class SuggestionService {
                 .toList();
     }
 
+    // Approve or reject a suggestion
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public SuggestionResponse reviewSuggestion(
             Long suggestionId,
@@ -101,7 +121,7 @@ public class SuggestionService {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Review must approve or reject the suggestion"
+                    "Invalid review status"
             );
         }
 
@@ -111,8 +131,7 @@ public class SuggestionService {
 
             if (request.rejectionReason() == null ||
                     request.rejectionReason().isBlank() ||
-                    request.rejectionReason().strip().length()
-                            > 500) {
+                    request.rejectionReason().strip().length() > 500) {
 
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
@@ -133,6 +152,7 @@ public class SuggestionService {
                         )
                 );
 
+        // Prevent repeated reviews
         if (suggestion.getStatus()
                 != SuggestionStatus.PENDING) {
 
@@ -148,11 +168,27 @@ public class SuggestionService {
                 rejectionReason
         );
 
-        return toResponse(
-                suggestionRepository.save(suggestion)
+        Suggestion savedSuggestion =
+                suggestionRepository.save(suggestion);
+
+        AuditAction action =
+                request.status() == SuggestionStatus.APPROVED
+                        ? AuditAction.SUGGESTION_APPROVED
+                        : AuditAction.SUGGESTION_REJECTED;
+
+        // Record suggestion review
+        auditService.recordAction(
+                reviewerId,
+                action,
+                suggestionId,
+                "Suggestion status: PENDING -> "
+                        + savedSuggestion.getStatus()
         );
+
+        return toResponse(savedSuggestion);
     }
 
+    // Convert entity into response DTO
     private SuggestionResponse toResponse(
             Suggestion suggestion) {
 

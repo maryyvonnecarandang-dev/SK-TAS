@@ -1,3 +1,4 @@
+
 package com.skrrt.sktas.repository;
 
 import com.skrrt.sktas.model.Receipt;
@@ -12,6 +13,7 @@ import java.util.List;
 public interface ReceiptRepository
         extends JpaRepository<Receipt, Long> {
 
+    // Retrieve receipt information without loading file contents
     @Query("""
             SELECT new com.skrrt.sktas.dto.ReceiptResponse(
                 r.receiptId,
@@ -30,5 +32,13 @@ public interface ReceiptRepository
             @Param("expenseId") Long expenseId
     );
 
+    // Check whether an expense has supporting receipts
     boolean existsByExpenseId(Long expenseId);
+
+    // Retrieve expense IDs with supporting receipts
+    @Query("""
+            SELECT DISTINCT r.expenseId
+            FROM Receipt r
+            """)
+    List<Long> findExpenseIdsWithReceipts();
 }

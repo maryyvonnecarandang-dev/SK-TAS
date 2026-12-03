@@ -3,6 +3,7 @@ package com.skrrt.sktas.service;
 
 import com.skrrt.sktas.model.User;
 import com.skrrt.sktas.model.Role;
+import com.skrrt.sktas.model.AuditAction;
 import com.skrrt.sktas.repository.UserRepository;
 import com.skrrt.sktas.exception.DuplicateEmailException;
 import com.skrrt.sktas.event.OfficerDisabledEvent;
@@ -23,16 +24,19 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher eventPublisher;
+    private final AuditService auditService;
 
     // Constructor dependency injection
     public UserService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            ApplicationEventPublisher eventPublisher) {
+            ApplicationEventPublisher eventPublisher,
+            AuditService auditService) {
 
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.eventPublisher = eventPublisher;
+        this.auditService = auditService;
     }
 
     // Register a resident account
@@ -75,7 +79,8 @@ public class UserService {
             String fullName,
             String email,
             String rawPassword,
-            Role role) {
+            Role role,
+            Long actorId) {
 
         // Allow only valid officer roles
         if (role != Role.TREASURER &&
@@ -111,7 +116,19 @@ public class UserService {
                 role
         );
 
-        return userRepository.save(officer);
+        User savedOfficer =
+                userRepository.save(officer);
+
+        // Record officer creation
+        auditService.recordAction(
+                actorId,
+                AuditAction.OFFICER_CREATED,
+                savedOfficer.getUserId(),
+                "Officer account created. Role: "
+                        + savedOfficer.getRole()
+        );
+
+        return savedOfficer;
     }
 
     // Retrieve all officer accounts
@@ -144,50 +161,75 @@ public class UserService {
         );
     }
 
-    
-// Update officer account status
-@Transactional
-public Optional<User> updateOfficerStatus(
-        Long userId,
-        Boolean enabled) {
+    // Update officer account status
+    @Transactional
+    public Optional<User> updateOfficerStatus(
+            Long userId,
+            Boolean enabled,
+            Long actorId) {
 
-    if (enabled == null) {
-        throw new IllegalArgumentException(
-                "Account status is required");
+        if (enabled == null) {
+
+            throw new IllegalArgumentException(
+                    "Account status is required");
+        }
+
+        List<Role> officerRoles = List.of(
+                Role.TREASURER,
+                Role.SECRETARY,
+                Role.KAGAWAD
+        );
+
+        return userRepository
+                .findForUpdateByUserIdAndRoleIn(
+                        userId,
+                        officerRoles)
+                .map(officer -> {
+
+                    boolean previousEnabled =
+                            officer.isEnabled();
+
+                    // Change the version when disabling an active account
+                    if (!enabled && previousEnabled) {
+
+                        officer.incrementSessionVersion();
+                    }
+
+                    officer.setEnabled(enabled);
+
+                    User updatedOfficer =
+                            userRepository.save(officer);
+
+                    // Record actual status changes
+                    if (previousEnabled != enabled) {
+
+                        auditService.recordAction(
+                                actorId,
+                                enabled
+                                        ? AuditAction.OFFICER_ENABLED
+                                        : AuditAction.OFFICER_DISABLED,
+                                updatedOfficer.getUserId(),
+                                "Officer status: "
+                                        + previousEnabled
+                                        + " -> " + enabled
+                                        + "; Role: "
+                                        + updatedOfficer.getRole()
+                        );
+                    }
+
+                    // Revoke sessions of disabled officers
+                    if (!enabled) {
+
+                        eventPublisher.publishEvent(
+                                new OfficerDisabledEvent(
+                                        updatedOfficer.getEmail()
+                                )
+                        );
+                    }
+
+                    return updatedOfficer;
+                });
     }
-
-    List<Role> officerRoles = List.of(
-            Role.TREASURER,
-            Role.SECRETARY,
-            Role.KAGAWAD
-    );
-
-    return userRepository
-            .findForUpdateByUserIdAndRoleIn(userId, officerRoles)
-            .map(officer -> {
-
-                // Change the version when disabling an active account
-                if (!enabled && officer.isEnabled()) {
-                    officer.incrementSessionVersion();
-                }
-
-                officer.setEnabled(enabled);
-
-                User updatedOfficer =
-                        userRepository.save(officer);
-
-                if (!enabled) {
-                    eventPublisher.publishEvent(
-                            new OfficerDisabledEvent(
-                                    updatedOfficer.getEmail()
-                            )
-                    );
-                }
-
-                return updatedOfficer;
-            });
-}
-
 
     // Initialize the first Chairperson account
     @Transactional

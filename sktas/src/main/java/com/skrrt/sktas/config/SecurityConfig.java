@@ -196,6 +196,12 @@ public SecurityFilterChain securityFilterChain(
         "SECRETARY"
 )
 
+// Audit trail permissions
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/audit"
+).hasRole("CHAIRPERSON")
+
                 .anyRequest().denyAll()
             )
 
