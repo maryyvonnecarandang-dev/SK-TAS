@@ -1,4 +1,3 @@
-
 package com.skrrt.sktas.model;
 
 import jakarta.persistence.*;

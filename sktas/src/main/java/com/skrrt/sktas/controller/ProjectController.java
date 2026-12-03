@@ -69,8 +69,7 @@ public class ProjectController {
 
         Project project = findProjectForUpdate(id);
 
-        BigDecimal totalExpenses =
-                expenseRepository.getTotalExpensesByProjectId(id);
+        BigDecimal totalExpenses = expenseRepository.getTotalExpensesByProjectId(id);
 
         // Prevent budget reductions below recorded expenses
         if (updatedProject.getAllocatedBudget()
@@ -164,8 +163,8 @@ public class ProjectController {
 
         if (status == null ||
                 !(status.equals("Upcoming") ||
-                  status.equals("Ongoing") ||
-                  status.equals("Completed"))) {
+                        status.equals("Ongoing") ||
+                        status.equals("Completed"))) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
