@@ -54,6 +54,17 @@ public class SecurityConfig {
                     "/js/pages/Project-Management.js"
                 ).hasRole("CHAIRPERSON")
 
+                // Expense and receipt management interface
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/Record-Expense.html",
+                    "/js/pages/Record-Expense.js"
+                ).hasAnyRole(
+                    "CHAIRPERSON",
+                    "TREASURER",
+                    "SECRETARY"
+                )
+
                 // Officer dashboard
                 .requestMatchers(
                     HttpMethod.GET,

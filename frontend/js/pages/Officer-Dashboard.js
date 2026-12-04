@@ -181,6 +181,42 @@
     function renderAccount() {
         const roleName = ROLE_NAMES[currentRole];
 
+        const oldExpenseLink = $('expenseManagementNav');
+
+        if (oldExpenseLink) {
+            oldExpenseLink.remove();
+        }
+
+        if (hasRole(
+            'CHAIRPERSON',
+            'TREASURER',
+            'SECRETARY'
+        )) {
+            const link = document.createElement('a');
+
+            link.id = 'expenseManagementNav';
+            link.href = 'Record-Expense.html';
+
+            link.textContent =
+                hasRole('TREASURER')
+                    ? 'Manage expenses'
+                    : 'View receipts';
+
+            const expenseLink = document.querySelector(
+                '#officerNav a[href="#expenses"]'
+            );
+
+            if (expenseLink) {
+                expenseLink.insertAdjacentElement(
+                    'afterend',
+                    link
+                );
+            } else {
+                $('officerNav').appendChild(link);
+            }
+        }
+
+
         const oldManagementLink = $('projectManagementNav');
 
         if (oldManagementLink) {
