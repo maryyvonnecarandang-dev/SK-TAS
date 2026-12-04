@@ -33,7 +33,7 @@ public class SecurityConfig {
                     DispatcherType.ERROR
                 ).permitAll()
 
-                // Allow integrated frontend pages and resources
+                // Public frontend pages and resources
                 .requestMatchers(
                     HttpMethod.GET,
                     "/Login.html",
@@ -43,8 +43,20 @@ public class SecurityConfig {
                     "/js/core/sk-api.js",
                     "/js/pages/Login.js",
                     "/js/pages/Register.js",
-                    "/js/pages/Main.js"
+                    "/js/pages/Main.js",
+                    "/js/pages/Officer-Dashboard.js"
                 ).permitAll()
+
+                // Officer dashboard
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/Officer-Dashboard.html"
+                ).hasAnyRole(
+                    "CHAIRPERSON",
+                    "TREASURER",
+                    "SECRETARY",
+                    "KAGAWAD"
+                )
 
                 // Public transparency endpoints
                 .requestMatchers(
@@ -59,20 +71,19 @@ public class SecurityConfig {
                     "/api/budgets/project/*"
                 ).permitAll()
 
-                // Public authentication endpoints
+                // Public authentication
                 .requestMatchers(
                     HttpMethod.POST,
                     "/api/auth/login",
                     "/api/auth/register"
                 ).permitAll()
 
-                // Retrieve authenticated account
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/auth/me"
                 ).authenticated()
 
-                // Chairperson: project management
+                // Project management
                 .requestMatchers(
                     HttpMethod.POST,
                     "/api/projects"
@@ -88,7 +99,7 @@ public class SecurityConfig {
                     "/api/projects/*"
                 ).hasRole("CHAIRPERSON")
 
-                // Treasurer: expense management
+                // Expense management
                 .requestMatchers(
                     HttpMethod.POST,
                     "/api/expenses"
@@ -129,15 +140,7 @@ public class SecurityConfig {
 
                 .requestMatchers(
                     HttpMethod.GET,
-                    "/api/receipts/expense/*"
-                ).hasAnyRole(
-                    "CHAIRPERSON",
-                    "TREASURER",
-                    "SECRETARY"
-                )
-
-                .requestMatchers(
-                    HttpMethod.GET,
+                    "/api/receipts/expense/*",
                     "/api/receipts/*/download"
                 ).hasAnyRole(
                     "CHAIRPERSON",
@@ -241,7 +244,7 @@ public class SecurityConfig {
                 )
             )
 
-            // Session-based login
+            // Session-based authentication
             .formLogin(form -> form
                 .loginPage("/login")
                 .loginProcessingUrl("/api/auth/login")
@@ -280,10 +283,8 @@ public class SecurityConfig {
                 )
             )
 
-            // Disable saved-request redirects
             .requestCache(cache -> cache.disable())
 
-            // Disable HTTP Basic authentication
             .httpBasic(basic -> basic.disable());
 
         http.addFilterBefore(
