@@ -50,25 +50,27 @@
                     </div>
 
                     <div class="inline-style-23">
-                        <label class="inline-style-24" for="username">Email or username</label>
-                        <input aria-describedby="e-username" autocomplete="username" class="inline-style-25" id="username" name="username" placeholder="Choose a username or enter your email" type="text" />
-                        <span class="inline-style-26" id="e-username" role="alert"></span>
+                         <label class="inline-style-24" for="username">Email address</label>
+                         <input aria-describedby="e-username"
+                         autocomplete="username"
+                         class="inline-style-25"
+                         id="username"
+                        name="username"
+                         placeholder="Enter your email address"
+                        required
+                         type="email" />
+                         <span class="inline-style-26"
+                             id="e-username"
+                             role="alert"></span>
                     </div>
-
-                    <fieldset class="inline-style-27">
-                        <legend class="inline-style-28">I am a</legend>
-
-                        <div class="inline-style-29">
-                            <label class="inline-style-30"><input checked="" name="role" type="radio" value="Youth" /> Youth</label>
-                            <label class="inline-style-31"><input name="role" type="radio" value="Resident" /> Resident</label>
-                        </div>
-
-                        <span class="inline-style-32" id="e-role" role="alert"></span>
-                    </fieldset>
+                    <p>
+                    Account type: Resident.
+                    Officer accounts are issued by the SK Chairperson.
+                    </p>
 
                     <div class="inline-style-33">
                         <label class="inline-style-34" for="password">Password</label>
-                        <input aria-describedby="e-password" autocomplete="new-password" class="inline-style-35" id="password" name="password" placeholder="At least 6 characters" type="password" />
+                        <input aria-describedby="e-password" autocomplete="new-password" class="inline-style-35" id="password" name="password" placeholder="At least 15 characters" type="password" />
                         <span class="inline-style-36" id="e-password" role="alert"></span>
                     </div>
 
@@ -77,6 +79,11 @@
                         <input aria-describedby="e-confirm" autocomplete="new-password" class="inline-style-39" id="confirm" name="confirm" placeholder="Re-enter your password" type="password" />
                         <span class="inline-style-40" id="e-confirm" role="alert"></span>
                     </div>
+
+                    <p id="registerMessage"
+                    role="status"
+                    aria-live="polite"
+                    hidden></p>
 
                     <button class="btn-p inline-style-41" type="submit">Create account</button>
                 </form>
@@ -90,8 +97,7 @@
         </section>
     </div>
     
-    <script src="js/core/sk-core.js"></script>
-    <script src="js/core/SKModels.js"></script>
+    <script src="js/core/sk-api.js"></script>
     <script src="js/pages/Register.js" defer></script>
 </body>
 

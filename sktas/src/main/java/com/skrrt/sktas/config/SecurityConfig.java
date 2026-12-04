@@ -31,14 +31,18 @@ public SecurityFilterChain securityFilterChain(
                         DispatcherType.ERROR
                 ).permitAll()
 
+
                 // Allow integrated frontend pages and resources
                 .requestMatchers(
-                    HttpMethod.GET,
-            "/Login.html",
-                   "/css/**",
-                "/js/core/sk-api.js",
-              "/js/pages/Login.js"
+                      HttpMethod.GET,
+                     "/Login.html",
+                        "/Register.html",
+                        "/css/**",
+                        "/js/core/sk-api.js",
+                        "/js/pages/Login.js",
+                        "/js/pages/Register.js"
                 ).permitAll()
+
 
                 // Public transparency endpoints
                 .requestMatchers(
