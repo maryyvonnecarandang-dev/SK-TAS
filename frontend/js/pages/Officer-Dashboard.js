@@ -181,6 +181,35 @@
     function renderAccount() {
         const roleName = ROLE_NAMES[currentRole];
 
+        const oldManagementLink = $('projectManagementNav');
+
+        if (oldManagementLink) {
+            oldManagementLink.remove();
+        }
+
+        if (hasRole('CHAIRPERSON')) {
+
+            const link = document.createElement('a');
+
+            link.id = 'projectManagementNav';
+            link.href = 'Project-Management.html';
+            link.textContent = 'Manage projects';
+
+            const projectsLink = document.querySelector(
+                '#officerNav a[href="#projects"]'
+            );
+
+            if (projectsLink) {
+                projectsLink.insertAdjacentElement(
+                    'afterend',
+                    link
+                );
+            } else {
+                $('officerNav').appendChild(link);
+            }
+        }
+
+
         $('whoami').textContent = roleName;
 
         $('accountEmail').textContent =

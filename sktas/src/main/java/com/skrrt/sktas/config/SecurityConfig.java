@@ -47,6 +47,13 @@ public class SecurityConfig {
                     "/js/pages/Officer-Dashboard.js"
                 ).permitAll()
 
+                // Chairperson project management interface
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/Project-Management.html",
+                    "/js/pages/Project-Management.js"
+                ).hasRole("CHAIRPERSON")
+
                 // Officer dashboard
                 .requestMatchers(
                     HttpMethod.GET,
