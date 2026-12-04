@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Officer Management | SK-TAS</title>
+
+    <link rel="stylesheet" href="css/common.css">
+
+    <script src="js/core/sk-api.js"></script>
+    <script src="js/pages/Officer-Management.js" defer></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        body {
+            margin: 0;
+            background: #F3F5F9;
+            color: #1A2238;
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        header {
+            background: #12306B;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        main {
+            max-width: 1300px;
+            margin: auto;
+            padding: 30px 24px;
+        }
+
+        h1, h2, h3 {
+            color: #12306B;
+            margin-top: 0;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 340px minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .panel, .record {
+            background: white;
+            border: 1px solid #E1E5EE;
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .record {
+            padding: 18px;
+            margin-top: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .record h3 { margin-bottom: 10px; }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #C7CEDD;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        fieldset {
+            border: 0;
+            padding: 0;
+            margin: 0;
+            min-width: 0;
+        }
+
+        button {
+            border: 0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .primary {
+            color: white;
+            background: #12306B;
+        }
+
+        .secondary {
+            color: #12306B;
+            background: #E6EAF3;
+        }
+
+        .danger {
+            color: #B3261E;
+            background: #FDE8E8;
+        }
+
+        .muted {
+            color: #55607A;
+            font-size: 14px;
+        }
+
+        .message {
+            padding: 14px;
+            border-radius: 8px;
+            background: #E6EAF3;
+            color: #12306B;
+            margin-bottom: 24px;
+        }
+
+        .message.success {
+            background: #D8F1EA;
+            color: #0B5D4B;
+        }
+
+        .message.error {
+            background: #FDE8E8;
+            color: #B3261E;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .enabled {
+            background: #D8F1EA;
+            color: #0B5D4B;
+        }
+
+        .disabled {
+            background: #FDE8E8;
+            color: #B3261E;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        @media (max-width: 850px) {
+            .layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="Officer-Dashboard.html">
+        SK-TAS | Officer Management
+    </a>
+
+    <a href="Officer-Dashboard.html">
+        Back to dashboard
+    </a>
+</header>
+
+<main>
+
+    <h1>Officer Account Management</h1>
+
+    <p class="muted">
+        Create and manage authorized SK officer accounts.
+        Accessible only to the Chairperson.
+    </p>
+
+    <p class="message"
+       id="pageMessage"
+       role="status"
+       aria-live="polite">
+        Verifying account permissions...
+    </p>
+
+    <div class="layout" id="managementContent" hidden>
+
+        <section class="panel">
+
+            <h2>Create officer account</h2>
+
+            <form id="officerForm">
+
+                <fieldset id="officerFields" disabled>
+
+                    <label for="fullName">Full name</label>
+
+                    <input id="fullName"
+                           maxlength="150"
+                           autocomplete="off"
+                           required
+                           placeholder="Enter full name">
+
+                    <label for="email">Email address</label>
+
+                    <input id="email"
+                           type="email"
+                           maxlength="254"
+                           autocomplete="off"
+                           required
+                           placeholder="Enter email address">
+
+                    <label for="role">Officer role</label>
+
+                    <select id="role" required>
+                        <option value="">Select role</option>
+                        <option value="TREASURER">Treasurer</option>
+                        <option value="SECRETARY">Secretary</option>
+                        <option value="KAGAWAD">Kagawad</option>
+                    </select>
+
+                    <label for="password">Initial password</label>
+
+                    <input id="password"
+                           type="password"
+                           autocomplete="new-password"
+                           required
+                           placeholder="At least 15 characters">
+
+                    <label for="confirm">Confirm password</label>
+
+                    <input id="confirm"
+                           type="password"
+                           autocomplete="new-password"
+                           required
+                           placeholder="Re-enter password">
+
+                    <p class="muted">
+                        Provide the initial credentials privately
+                        to the authorized officer.
+                    </p>
+
+                    <button class="primary" type="submit">
+                        Create officer
+                    </button>
+
+                </fieldset>
+
+            </form>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Existing officers</h2>
+
+            <p class="muted">
+                Disabling an account prevents login
+                and invalidates existing sessions.
+            </p>
+
+            <div class="toolbar">
+
+                <strong id="officerCount">0 officers</strong>
+
+                <button class="secondary"
+                        id="refresh"
+                        type="button"
+                        disabled>
+                    Refresh
+                </button>
+
+            </div>
+
+            <div id="officerList"></div>
+
+        </section>
+
+    </div>
+
+</main>
+
+</body>
+</html>

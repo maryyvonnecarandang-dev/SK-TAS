@@ -1,0 +1,367 @@
+body {
+    margin: 0;
+    background: #F6F7FA
+}
+
+a {
+    color: #2457C5
+}
+
+.btn-p:hover {
+    background: #0C2150
+}
+
+input:focus {
+    outline: 3px solid #9DB8F0;
+    outline-offset: 1px
+}
+
+*, *::before, *::after {
+    box-sizing: border-box
+}
+
+html, body {
+    margin: 0;
+    max-width: 100%
+}
+
+img, svg {
+    max-width: 100%
+}
+
+h1, h2, h3, p, span, a, label {
+    overflow-wrap: anywhere
+}
+
+.inline-style-1 {
+    width: 100%;
+    min-height: 820px;
+    font-family: 'Inter', system-ui, sans-serif;
+    color: #1A2238;
+    display: flex;
+    flex-wrap: wrap
+}
+
+.inline-style-2 {
+    flex: 1 1 480px;
+    background: #12306B;
+    color: #FFFFFF;
+    box-sizing: border-box;
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px
+}
+
+.inline-style-3 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #FFFFFF
+}
+
+.inline-style-4 {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #F5B400;
+    color: #12306B;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 18px
+}
+
+.inline-style-5 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 22px
+}
+
+.inline-style-6 {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 460px
+}
+
+.inline-style-7 {
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 44px;
+    line-height: 1.1
+}
+
+.inline-style-8 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.55;
+    color: #D5DEF2
+}
+
+.inline-style-9 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px
+}
+
+.inline-style-10 {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 13px;
+    font-weight: 500
+}
+
+.inline-style-11 {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 13px;
+    font-weight: 500
+}
+
+.inline-style-12 {
+    font-size: 13px;
+    color: #B7C4E4
+}
+
+.inline-style-13 {
+    flex: 1 1 480px;
+    background: #F6F7FA;
+    box-sizing: border-box;
+    padding: 48px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center
+}
+
+.inline-style-14 {
+    width: 100%;
+    max-width: 420px;
+    background: #FFFFFF;
+    border: 1px solid #E1E5EE;
+    border-radius: 16px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px
+}
+
+.inline-style-15 {
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+.inline-style-16 {
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 28px
+}
+
+.inline-style-17 {
+    margin: 0;
+    color: #55607A;
+    font-size: 15px
+}
+
+.inline-style-18 {
+    display: flex;
+    flex-direction: column;
+    gap: 16px
+}
+
+.inline-style-19 {
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+.inline-style-20 {
+    font-weight: 600;
+    font-size: 14px
+}
+
+.inline-style-21 {
+    min-height: 48px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border: 1.5px solid #C7CEDD;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 16px
+}
+
+.inline-style-22 {
+    color: #B3261E;
+    font-size: 13px
+}
+
+.inline-style-23 {
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+.inline-style-24 {
+    font-weight: 600;
+    font-size: 14px
+}
+
+.inline-style-25 {
+    min-height: 48px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border: 1.5px solid #C7CEDD;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 16px
+}
+
+.inline-style-26 {
+    color: #B3261E;
+    font-size: 13px
+}
+
+.inline-style-27 {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+.inline-style-28 {
+    font-weight: 600;
+    font-size: 14px;
+    padding: 0;
+    margin-bottom: 6px
+}
+
+.inline-style-29 {
+    display: flex;
+    gap: 10px
+}
+
+.inline-style-30 {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid #C7CEDD;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px
+}
+
+.inline-style-31 {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid #C7CEDD;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px
+}
+
+.inline-style-32 {
+    color: #B3261E;
+    font-size: 13px
+}
+
+.inline-style-33 {
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+.inline-style-34 {
+    font-weight: 600;
+    font-size: 14px
+}
+
+.inline-style-35 {
+    min-height: 48px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border: 1.5px solid #C7CEDD;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 16px
+}
+
+.inline-style-36 {
+    color: #B3261E;
+    font-size: 13px
+}
+
+.inline-style-37 {
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+.inline-style-38 {
+    font-weight: 600;
+    font-size: 14px
+}
+
+.inline-style-39 {
+    min-height: 48px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border: 1.5px solid #C7CEDD;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 16px
+}
+
+.inline-style-40 {
+    color: #B3261E;
+    font-size: 13px
+}
+
+.inline-style-41 {
+    min-height: 48px;
+    border: 0;
+    border-radius: 10px;
+    background: #12306B;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer
+}
+
+.inline-style-42 {
+    border-top: 1px solid #E1E5EE;
+    padding-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 14px;
+    color: #55607A
+}
+
+.inline-style-43 {
+    font-weight: 600;
+    text-decoration: none
+}
+
+.inline-style-44 {
+    font-weight: 600;
+    text-decoration: none
+}

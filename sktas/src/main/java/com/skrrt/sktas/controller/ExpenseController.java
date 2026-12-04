@@ -3,12 +3,19 @@ package com.skrrt.sktas.controller;
 
 import com.skrrt.sktas.model.Expense;
 import com.skrrt.sktas.model.Project;
+import com.skrrt.sktas.model.AuditAction;
+
 import com.skrrt.sktas.repository.ExpenseRepository;
 import com.skrrt.sktas.repository.ProjectRepository;
 import com.skrrt.sktas.repository.ReceiptRepository;
+
 import com.skrrt.sktas.dto.ExpenseRequest;
 import com.skrrt.sktas.dto.ExpenseResponse;
 
+import com.skrrt.sktas.service.AuditService;
+import com.skrrt.sktas.security.SktasUserDetails;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.http.HttpStatus;
@@ -25,16 +32,19 @@ public class ExpenseController {
     private final ExpenseRepository expenseRepository;
     private final ProjectRepository projectRepository;
     private final ReceiptRepository receiptRepository;
+    private final AuditService auditService;
 
     // Constructor
     public ExpenseController(
             ExpenseRepository expenseRepository,
             ProjectRepository projectRepository,
-            ReceiptRepository receiptRepository) {
+            ReceiptRepository receiptRepository,
+            AuditService auditService) {
 
         this.expenseRepository = expenseRepository;
         this.projectRepository = projectRepository;
         this.receiptRepository = receiptRepository;
+        this.auditService = auditService;
     }
 
     // READ - Retrieve all expenses
@@ -74,7 +84,9 @@ public class ExpenseController {
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public ExpenseResponse createExpense(
-            @RequestBody ExpenseRequest request) {
+            @RequestBody ExpenseRequest request,
+            @AuthenticationPrincipal
+                    SktasUserDetails principal) {
 
         validateExpense(request);
 
@@ -91,7 +103,23 @@ public class ExpenseController {
                 request.expenseDate()
         );
 
-        return toResponse(expenseRepository.save(expense));
+        Expense savedExpense =
+                expenseRepository.save(expense);
+
+        // Record expense creation
+        auditService.recordAction(
+                principal.getUserId(),
+                AuditAction.EXPENSE_CREATED,
+                savedExpense.getExpenseId(),
+                "Expense recorded. Project ID: "
+                        + project.getProjectId()
+                        + "; Amount: "
+                        + savedExpense.getAmount()
+                        + "; Expense date: "
+                        + savedExpense.getExpenseDate()
+        );
+
+        return toResponse(savedExpense);
     }
 
     // UPDATE - Modify an expense
@@ -99,7 +127,9 @@ public class ExpenseController {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public ExpenseResponse updateExpense(
             @PathVariable Long id,
-            @RequestBody ExpenseRequest request) {
+            @RequestBody ExpenseRequest request,
+            @AuthenticationPrincipal
+                    SktasUserDetails principal) {
 
         validateExpense(request);
 
@@ -123,7 +153,8 @@ public class ExpenseController {
         Project project;
 
         // Lock projects in ascending ID order
-        if (sourceProjectId.compareTo(destinationProjectId) < 0) {
+        if (sourceProjectId.compareTo(
+                destinationProjectId) < 0) {
 
             findProjectForUpdate(sourceProjectId);
 
@@ -135,7 +166,8 @@ public class ExpenseController {
             project = findProjectForUpdate(
                     destinationProjectId);
 
-            if (!sourceProjectId.equals(destinationProjectId)) {
+            if (!sourceProjectId.equals(
+                    destinationProjectId)) {
 
                 findProjectForUpdate(sourceProjectId);
             }
@@ -143,20 +175,47 @@ public class ExpenseController {
 
         validateBudget(project, request.amount(), expense);
 
+        // Capture previous financial information
+        BigDecimal previousAmount =
+                expense.getAmount();
+
+        String previousExpenseDate =
+                expense.getExpenseDate().toString();
+
         expense.setProject(project);
         expense.setExpenseName(request.expenseName());
         expense.setDescription(request.description());
         expense.setAmount(request.amount());
         expense.setExpenseDate(request.expenseDate());
 
-        return toResponse(expenseRepository.save(expense));
+        Expense savedExpense =
+                expenseRepository.save(expense);
+
+        // Record expense modification
+        auditService.recordAction(
+                principal.getUserId(),
+                AuditAction.EXPENSE_UPDATED,
+                id,
+                "Project ID: " + sourceProjectId
+                        + " -> " + destinationProjectId
+                        + "; Amount: " + previousAmount
+                        + " -> " + savedExpense.getAmount()
+                        + "; Expense date: "
+                        + previousExpenseDate
+                        + " -> " + savedExpense.getExpenseDate()
+        );
+
+        return toResponse(savedExpense);
     }
 
     // DELETE - Remove an expense
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void deleteExpense(@PathVariable Long id) {
+    public void deleteExpense(
+            @PathVariable Long id,
+            @AuthenticationPrincipal
+                    SktasUserDetails principal) {
 
         Expense expense = findExpenseForUpdate(id);
 
@@ -172,7 +231,24 @@ public class ExpenseController {
         findProjectForUpdate(
                 expense.getProject().getProjectId());
 
+        // Capture information before deletion
+        String details =
+                "Expense deleted. Project ID: "
+                        + expense.getProject().getProjectId()
+                        + "; Amount: "
+                        + expense.getAmount()
+                        + "; Expense date: "
+                        + expense.getExpenseDate();
+
         expenseRepository.delete(expense);
+
+        // Record expense deletion
+        auditService.recordAction(
+                principal.getUserId(),
+                AuditAction.EXPENSE_DELETED,
+                id,
+                details
+        );
     }
 
     // Helper - Find an expense

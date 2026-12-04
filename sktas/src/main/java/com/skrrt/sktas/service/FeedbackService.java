@@ -1,6 +1,7 @@
 package com.skrrt.sktas.service;
 
 import com.skrrt.sktas.model.Feedback;
+import com.skrrt.sktas.model.AuditAction;
 
 import com.skrrt.sktas.dto.FeedbackRequest;
 import com.skrrt.sktas.dto.FeedbackResponse;
@@ -22,15 +23,19 @@ public class FeedbackService {
 
     private final FeedbackRepository feedbackRepository;
     private final ProjectRepository projectRepository;
+    private final AuditService auditService;
 
     public FeedbackService(
             FeedbackRepository feedbackRepository,
-            ProjectRepository projectRepository) {
+            ProjectRepository projectRepository,
+            AuditService auditService) {
 
         this.feedbackRepository = feedbackRepository;
         this.projectRepository = projectRepository;
+        this.auditService = auditService;
     }
 
+    // Submit project feedback
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public FeedbackResponse submitFeedback(
             Long projectId,
@@ -72,6 +77,7 @@ public class FeedbackService {
                         )
                 );
 
+        // Prevent duplicate feedback
         if (feedbackRepository
                 .existsByProjectIdAndResidentId(
                         projectId,
@@ -90,11 +96,22 @@ public class FeedbackService {
                 comment
         );
 
-        return toResponse(
-                feedbackRepository.saveAndFlush(feedback)
+        Feedback savedFeedback =
+                feedbackRepository.saveAndFlush(feedback);
+
+        // Record submission without exposing private comments
+        auditService.recordAction(
+                residentId,
+                AuditAction.FEEDBACK_SUBMITTED,
+                savedFeedback.getFeedbackId(),
+                "Project feedback submitted. Project ID: "
+                        + projectId
         );
+
+        return toResponse(savedFeedback);
     }
 
+    // Retrieve public rating statistics
     @Transactional(readOnly = true)
     public FeedbackSummary getSummary(Long projectId) {
 
@@ -110,6 +127,7 @@ public class FeedbackService {
                 );
     }
 
+    // Retrieve personal feedback
     @Transactional(readOnly = true)
     public FeedbackResponse getMyFeedback(
             Long projectId,
@@ -131,6 +149,7 @@ public class FeedbackService {
         return toResponse(feedback);
     }
 
+    // Retrieve feedback for authorized officers
     @Transactional(readOnly = true)
     public List<FeedbackResponse> getProjectFeedback(
             Long projectId) {
@@ -145,6 +164,7 @@ public class FeedbackService {
                 .toList();
     }
 
+    // Verify project existence
     private void validateProject(Long projectId) {
 
         if (!projectRepository.existsById(projectId)) {
@@ -156,6 +176,7 @@ public class FeedbackService {
         }
     }
 
+    // Convert entity into response DTO
     private FeedbackResponse toResponse(
             Feedback feedback) {
 

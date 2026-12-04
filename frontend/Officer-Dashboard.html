@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+
+    <meta content="width=device-width, initial-scale=1"
+          name="viewport" />
+
+    <title>SK-TAS | Officer Dashboard</title>
+
+    <link href="https://fonts.googleapis.com"
+          rel="preconnect" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap"
+          rel="stylesheet" />
+
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/Officer-Sidebar.css">
+    <link rel="stylesheet" href="css/Officer-Dashboard-Page.css">
+    <link rel="stylesheet" href="css/Recent-Activity.css">
+
+    <script src="js/core/sk-api.js"></script>
+    <script src="js/pages/Officer-Dashboard.js" defer></script>
+
+    <style>
+        .live-panel {
+            background: #FFFFFF;
+            border: 1px solid #E1E5EE;
+            border-radius: 14px;
+            padding: 24px;
+        }
+
+        .live-panel h2 {
+            margin: 0 0 12px;
+        }
+
+        .live-kpis {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(170px, 1fr));
+            gap: 16px;
+        }
+
+        .live-kpi {
+            background: #FFFFFF;
+            border: 1px solid #E1E5EE;
+            border-radius: 14px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .live-kpi span {
+            color: #55607A;
+            font-size: 14px;
+        }
+
+        .live-kpi strong {
+            color: #12306B;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 26px;
+        }
+
+        .live-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .live-record {
+            border: 1px solid #E1E5EE;
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .live-record small {
+            color: #55607A;
+        }
+
+        .live-muted {
+            color: #55607A;
+            font-size: 14px;
+        }
+
+        .live-button {
+            border: 0;
+            background: #12306B;
+            color: #FFFFFF;
+            font-family: inherit;
+            font-weight: 600;
+            border-radius: 8px;
+            padding: 12px 18px;
+            cursor: pointer;
+        }
+
+        .live-button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .live-bar {
+            background: #E6EAF3;
+            height: 10px;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .live-bar-fill {
+            height: 100%;
+            background: #2457C5;
+            border-radius: 999px;
+        }
+
+        .live-status {
+            padding: 12px;
+            border-radius: 8px;
+            background: #FFF6DC;
+            color: #4A3F1A;
+        }
+
+        .live-section {
+            scroll-margin-top: 85px;
+        }
+
+        .live-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .live-role {
+            display: inline-block;
+            background: #DCE8FF;
+            color: #12306B;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="inline-style-1">
+
+        <!-- Mobile navigation -->
+        <div class="topbar">
+            <button aria-controls="sidebar"
+                    aria-expanded="false"
+                    aria-label="Open menu"
+                    id="navToggle"
+                    type="button">
+                ☰
+            </button>
+
+            <span class="inline-style-2">SK-TAS</span>
+        </div>
+
+        <div class="scrim" id="scrim"></div>
+
+        <!-- Officer sidebar -->
+        <aside class="sidebar side" id="sidebar">
+
+            <a class="brand" href="Main.html">
+                <span class="brand-mark">SK</span>
+                <span>SK-TAS</span>
+            </a>
+
+            <nav aria-label="Officer navigation"
+                 id="officerNav">
+
+                <a class="active"
+                   href="#dashboard">
+                    Dashboard
+                </a>
+
+                <a href="#projects">
+                    Projects
+                </a>
+
+                <a href="#budget">
+                    Budget overview
+                </a>
+
+                <a href="#expenses">
+                    Expenditures
+                </a>
+
+                <a id="anomalyNav"
+                   href="#anomalies"
+                   style="display:none">
+                    Financial anomalies
+                </a>
+
+                <a id="activityNav"
+                   href="#activity"
+                   style="display:none">
+                    Recent Activity
+                </a>
+
+                <a href="Main.html">
+                    Public portal
+                </a>
+
+            </nav>
+
+            <div class="account">
+
+                <small>Signed in as</small>
+
+                <strong id="whoami">
+                    Loading account...
+                </strong>
+
+                <small id="accountEmail"></small>
+
+                <button class="linkbtn"
+                        id="signOut"
+                        type="button">
+                    Sign out
+                </button>
+
+            </div>
+
+        </aside>
+
+        <!-- Main dashboard content -->
+        <main class="content" id="main">
+
+            <p class="live-status" id="pageMessage">
+                Checking your account...
+            </p>
+
+            <div class="inline-style-3"
+                 id="view-dashboard"
+                 style="display:none">
+
+                <!-- Dashboard heading -->
+                <div class="inline-style-4 live-section"
+                     id="dashboard">
+
+                    <div class="inline-style-5">
+
+                        <h1 class="hdr-h1 inline-style-6">
+                            Budget analytics
+                        </h1>
+
+                        <span class="inline-style-7">
+                            SK Transparency and Accountability System
+                        </span>
+
+                        <p id="welcomeMessage"></p>
+
+                    </div>
+
+                    <div class="live-actions">
+
+                        <span class="live-role"
+                              id="roleBadge">
+                            Officer
+                        </span>
+
+                        <button class="live-button"
+                                id="refreshDashboard"
+                                type="button">
+                            Refresh dashboard
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- Financial totals -->
+                <section class="live-kpis">
+
+                    <div class="live-kpi">
+                        <span>Total allocated budget</span>
+                        <strong id="totalBudget">—</strong>
+                    </div>
+
+                    <div class="live-kpi">
+                        <span>Total expenditures</span>
+                        <strong id="totalSpent">—</strong>
+                    </div>
+
+                    <div class="live-kpi">
+                        <span>Remaining funds</span>
+                        <strong id="remainingBudget">—</strong>
+                    </div>
+
+                    <div class="live-kpi">
+                        <span>Total projects</span>
+                        <strong id="projectCount">—</strong>
+                    </div>
+
+                </section>
+
+                <!-- Budget utilization -->
+                <section class="live-panel">
+
+                    <h2>Total budget utilization</h2>
+
+                    <p id="utilizationText">
+                        Loading budget information...
+                    </p>
+
+                    <div class="live-bar">
+                        <div class="live-bar-fill"
+                             id="utilizationBar"
+                             style="width:0%">
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- Role permissions -->
+                <div class="inline-style-12"
+                     id="profiles">
+
+                    <section class="inline-style-13">
+
+                        <h2 class="inline-style-14">
+                            Your responsibilities
+                        </h2>
+
+                        <div class="live-list"
+                             id="rolePermissions">
+                        </div>
+
+                    </section>
+
+                    <section class="inline-style-20">
+
+                        <h2 class="inline-style-21">
+                            Project overview
+                        </h2>
+
+                        <div class="live-list">
+
+                            <div class="live-record">
+                                <small>Upcoming projects</small>
+                                <strong id="upcomingCount">0</strong>
+                            </div>
+
+                            <div class="live-record">
+                                <small>Ongoing projects</small>
+                                <strong id="ongoingCount">0</strong>
+                            </div>
+
+                            <div class="live-record">
+                                <small>Completed projects</small>
+                                <strong id="completedCount">0</strong>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+                <!-- Financial charts -->
+                <section class="inline-style-38 live-section"
+                         id="budget">
+
+                    <article class="inline-style-39">
+
+                        <h2 class="inline-style-40">
+                            Budget by project
+                        </h2>
+
+                        <p class="inline-style-41">
+                            Recorded spending against allocated budgets.
+                        </p>
+
+                        <div class="inline-style-42"
+                             id="categoryBars">
+                            Loading...
+                        </div>
+
+                    </article>
+
+                    <article class="inline-style-44">
+
+                        <h2 class="inline-style-45">
+                            Monthly expenditures
+                        </h2>
+
+                        <div class="inline-style-46"
+                             id="monthlyBars">
+                            Loading...
+                        </div>
+
+                    </article>
+
+                </section>
+
+                <!-- Projects -->
+                <section class="live-panel live-section"
+                         id="projects">
+
+                    <h2>SK Projects</h2>
+
+                    <p class="live-muted">
+                        View project status and actual financial records.
+                    </p>
+
+                    <div class="inline-style-78"
+                         id="projectStatusTabs">
+
+                        <button class="status-tab active"
+                                data-status="All"
+                                type="button">
+                            All projects
+                        </button>
+
+                        <button class="status-tab"
+                                data-status="Upcoming"
+                                type="button">
+                            Upcoming
+                        </button>
+
+                        <button class="status-tab"
+                                data-status="Ongoing"
+                                type="button">
+                            Ongoing
+                        </button>
+
+                        <button class="status-tab"
+                                data-status="Completed"
+                                type="button">
+                            Completed
+                        </button>
+
+                    </div>
+
+                    <div class="live-list"
+                         id="projectsBody">
+                    </div>
+
+                </section>
+
+                <!-- Expenses -->
+                <section class="live-panel live-section"
+                         id="expenses">
+
+                    <h2>Recorded expenditures</h2>
+
+                    <p class="live-muted">
+                        Financial transactions recorded in the system.
+                    </p>
+
+                    <div class="live-list"
+                         id="expensesBody">
+                    </div>
+
+                </section>
+
+                <!-- Financial anomalies -->
+                <section class="live-panel live-section"
+                         id="anomalies"
+                         style="display:none">
+
+                    <h2>Financial anomalies</h2>
+
+                    <p class="live-muted">
+                        Automated financial warnings requiring review.
+                        These alerts do not establish wrongdoing.
+                    </p>
+
+                    <div class="live-list"
+                         id="anomalyFeed">
+                    </div>
+
+                </section>
+
+                <!-- Audit trail -->
+                <section class="ra live-section"
+                         id="activity"
+                         style="display:none">
+
+                    <div class="ra-head">
+
+                        <div>
+                            <h2>Recent Activity</h2>
+
+                            <p>
+                                Latest recorded actions from the
+                                server-managed audit trail.
+                            </p>
+                        </div>
+
+                        <button class="ra-refresh"
+                                id="activityRefresh"
+                                type="button">
+                            Refresh
+                        </button>
+
+                    </div>
+
+                    <div class="ra-stats"
+                         id="activityStats">
+                    </div>
+
+                    <div class="ra-tools">
+
+                        <input id="activitySearch"
+                               type="search"
+                               placeholder="Search action, actor ID or record"
+                               aria-label="Search audit records">
+
+                    </div>
+
+                    <div class="ra-feed"
+                         id="activityFeed">
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

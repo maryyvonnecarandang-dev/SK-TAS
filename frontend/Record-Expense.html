@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Expense Management | SK-TAS</title>
+
+    <link href="https://fonts.googleapis.com"
+          rel="preconnect">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/Officer-Sidebar.css">
+
+    <script src="js/core/sk-api.js"></script>
+    <script src="js/pages/Record-Expense.js" defer></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            margin: 0;
+            background: #F3F5F9;
+            color: #1A2238;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .expense-content {
+            padding: 32px;
+            min-width: 0;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        h1 {
+            color: #12306B;
+            margin: 0;
+        }
+
+        .expense-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .expense-layout {
+            display: grid;
+            grid-template-columns: 340px minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .expense-layout.read-only {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .expense-panel {
+            background: white;
+            border: 1px solid #E1E5EE;
+            border-radius: 14px;
+            padding: 24px;
+            min-width: 0;
+        }
+
+        .expense-panel h2 {
+            margin: 0 0 16px;
+            color: #12306B;
+        }
+
+        fieldset {
+            border: 0;
+            margin: 0;
+            padding: 0;
+            min-width: 0;
+        }
+
+        .expense-form label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .expense-form input,
+        .expense-form select,
+        .expense-form textarea {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #C7CEDD;
+            border-radius: 8px;
+            background: white;
+            font: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .expense-button {
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 12px 16px;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .expense-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .primary-action {
+            background: #12306B;
+            color: white;
+        }
+
+        .secondary-action {
+            background: #E6EAF3;
+            color: #12306B;
+        }
+
+        .danger-action {
+            background: #FDE8E8;
+            color: #B3261E;
+        }
+
+        .expense-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .expense-muted {
+            font-size: 14px;
+            color: #55607A;
+        }
+
+        .budget-box {
+            background: #F3F5F9;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .budget-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .budget-bar {
+            height: 9px;
+            background: #E1E5EE;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .budget-bar-fill {
+            height: 100%;
+            background: #2457C5;
+            border-radius: 999px;
+        }
+
+        .expense-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .expense-card {
+            border: 1px solid #E1E5EE;
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .expense-card h3,
+        .expense-card p {
+            margin: 0;
+        }
+
+        .receipt-box {
+            background: #F3F5F9;
+            border-radius: 8px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .receipt-record {
+            background: white;
+            border: 1px solid #E1E5EE;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .receipt-record a {
+            display: block;
+            margin-top: 8px;
+            font-weight: 600;
+            color: #2457C5;
+        }
+
+        .receipt-upload {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .receipt-upload input {
+            max-width: 100%;
+        }
+
+        .receipt-warning {
+            color: #946200;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .receipt-success {
+            color: #15803D;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .expense-message {
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background: #E6EAF3;
+            color: #12306B;
+        }
+
+        .expense-message.success {
+            background: #D8F1EA;
+            color: #0B5D4B;
+        }
+
+        .expense-message.error {
+            background: #FDE8E8;
+            color: #B3261E;
+        }
+
+        @media (max-width: 1100px) {
+            .expense-layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .expense-content {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="topbar">
+        <button id="navToggle"
+                type="button"
+                aria-label="Open menu"
+                aria-controls="sidebar"
+                aria-expanded="false">
+            ☰
+        </button>
+
+        <strong>SK-TAS</strong>
+    </div>
+
+    <div class="scrim" id="scrim"></div>
+
+    <aside class="sidebar side" id="sidebar">
+
+        <a class="brand" href="Main.html">
+            <span class="brand-mark">SK</span>
+            <span>SK-TAS</span>
+        </a>
+
+        <nav aria-label="Officer navigation">
+
+            <a href="Officer-Dashboard.html">
+                Dashboard
+            </a>
+
+            <a href="Officer-Dashboard.html#projects">
+                Projects
+            </a>
+
+            <a href="Officer-Dashboard.html#budget">
+                Budget overview
+            </a>
+
+            <a class="active" href="Record-Expense.html">
+                Expenses and receipts
+            </a>
+
+            <a href="Officer-Dashboard.html#anomalies"
+               id="anomalyNav" hidden>
+                Financial anomalies
+            </a>
+
+            <a href="Officer-Dashboard.html#activity"
+               id="activityNav" hidden>
+                Recent Activity
+            </a>
+
+            <a href="Main.html">
+                Public portal
+            </a>
+
+        </nav>
+
+        <div class="account">
+
+            <small>Signed in as</small>
+
+            <strong id="whoami">
+                Loading account...
+            </strong>
+
+            <small id="accountEmail"></small>
+
+            <button class="linkbtn"
+                    id="signOut"
+                    type="button">
+                Sign out
+            </button>
+
+        </div>
+
+    </aside>
+
+    <main class="content expense-content">
+
+        <div class="expense-heading">
+
+            <div>
+                <h1 id="pageTitle">
+                    Expense Management
+                </h1>
+
+                <p class="expense-muted" id="pageSubtitle">
+                    Manage recorded expenditures and supporting receipts.
+                </p>
+            </div>
+
+            <button class="expense-button secondary-action"
+                    id="refreshExpenses"
+                    type="button"
+                    disabled>
+                Refresh records
+            </button>
+
+        </div>
+
+        <p id="pageMessage"
+           class="expense-message"
+           role="status"
+           aria-live="polite">
+            Verifying your account...
+        </p>
+
+        <div class="expense-layout"
+             id="expenseContent"
+             hidden>
+
+            <section class="expense-panel"
+                     id="expenseEditor"
+                     hidden>
+
+                <h2 id="formTitle">Record expense</h2>
+
+                <form class="expense-form" id="expenseForm">
+
+                    <fieldset id="expenseFields" disabled>
+
+                        <label for="project">
+                            Select project
+                        </label>
+
+                        <select id="project" required>
+                            <option value="">
+                                Choose a project
+                            </option>
+                        </select>
+
+                        <div class="budget-box">
+
+                            <div class="budget-row">
+                                <span>Allocated budget</span>
+                                <strong id="projectBudget">—</strong>
+                            </div>
+
+                            <div class="budget-row">
+                                <span>Total spent</span>
+                                <strong id="projectSpent">—</strong>
+                            </div>
+
+                            <div class="budget-row">
+                                <span>Remaining funds</span>
+                                <strong id="projectRemaining">—</strong>
+                            </div>
+
+                            <div class="budget-bar">
+                                <div class="budget-bar-fill"
+                                     id="projectBudgetBar"
+                                     style="width:0%">
+                                </div>
+                            </div>
+
+                            <p class="expense-muted"
+                               id="budgetHint">
+                                Select a project to view its budget.
+                            </p>
+
+                        </div>
+
+                        <label for="expenseName">
+                            Expense name
+                        </label>
+
+                        <input id="expenseName"
+                               maxlength="150"
+                               required
+                               placeholder="e.g. Sports equipment">
+
+                        <label for="description">
+                            Description
+                        </label>
+
+                        <textarea id="description"
+                                  rows="4"
+                                  placeholder="Describe the expenditure"></textarea>
+
+                        <label for="amount">
+                            Amount (₱)
+                        </label>
+
+                        <input id="amount"
+                               type="number"
+                               min="0.01"
+                               max="9999999999.99"
+                               step="0.01"
+                               required
+                               placeholder="0.00">
+
+                        <label for="date">
+                            Expense date
+                        </label>
+
+                        <input id="date"
+                               type="date"
+                               required>
+
+                        <p class="expense-muted">
+                            Save the expense first, then upload its
+                            supporting receipt in the recorded expenses section.
+                        </p>
+
+                        <div class="expense-actions">
+
+                            <button class="expense-button primary-action"
+                                    id="saveExpense"
+                                    type="submit">
+                                Record expense
+                            </button>
+
+                            <button class="expense-button secondary-action"
+                                    id="cancelEdit"
+                                    type="button"
+                                    hidden>
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </fieldset>
+
+                </form>
+
+            </section>
+
+            <section class="expense-panel">
+
+                <h2>Recorded expenses</h2>
+
+                <p class="expense-muted">
+                    View expenditures and supporting documents
+                    saved in the database.
+                </p>
+
+                <strong id="expenseCount">
+                    0 expenses
+                </strong>
+
+                <div class="expense-list" id="expenseList">
+                    Loading records...
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

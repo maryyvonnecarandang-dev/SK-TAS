@@ -1,0 +1,427 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Project Details | SK-TAS</title>
+
+    <link rel="stylesheet" href="css/common.css">
+
+    <script src="js/core/sk-api.js"></script>
+    <script src="js/pages/Project-Detail-Resident.js" defer></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        body {
+            margin: 0;
+            background: #F3F5F9;
+            color: #1A2238;
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        header {
+            background: white;
+            border-bottom: 1px solid #E1E5EE;
+            padding: 18px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .brand {
+            color: #12306B;
+            font-size: 22px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            padding: 10px;
+            background: #FFBD00;
+            border-radius: 9px;
+            margin-right: 8px;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+        }
+
+        nav a {
+            font-weight: 600;
+            color: #12306B;
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 28px 24px;
+        }
+
+        h1, h2, h3 {
+            color: #12306B;
+            margin-top: 0;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #E1E5EE;
+            border-radius: 14px;
+            padding: 24px;
+            margin: 20px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .metric {
+            background: #F3F5F9;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .metric strong {
+            display: block;
+            font-size: 24px;
+            color: #12306B;
+            margin-top: 8px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .record {
+            border: 1px solid #E1E5EE;
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 14px;
+        }
+
+        .muted {
+            color: #55607A;
+            font-size: 14px;
+        }
+
+        .status {
+            background: #DCE8FF;
+            color: #12306B;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 14px;
+        }
+
+        .budget-bar {
+            background: #E1E5EE;
+            height: 12px;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .budget-fill {
+            height: 100%;
+            background: #2457C5;
+            width: 0%;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        select, textarea {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #C7CEDD;
+            border-radius: 8px;
+            background: white;
+            font: inherit;
+        }
+
+        textarea { resize: vertical; }
+
+        fieldset {
+            border: 0;
+            padding: 0;
+            margin: 0;
+            min-width: 0;
+        }
+
+        button {
+            border: 0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .primary {
+            color: white;
+            background: #12306B;
+        }
+
+        .secondary {
+            color: #12306B;
+            background: #E6EAF3;
+        }
+
+        .message {
+            padding: 14px;
+            border-radius: 8px;
+            background: #E6EAF3;
+            color: #12306B;
+        }
+
+        .message.success {
+            background: #D8F1EA;
+            color: #0B5D4B;
+        }
+
+        .message.error {
+            background: #FDE8E8;
+            color: #B3261E;
+        }
+
+        footer {
+            padding: 24px;
+            text-align: center;
+            color: #55607A;
+        }
+
+        @media (max-width: 850px) {
+            .layout, .metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <a class="brand" href="Main.html">
+            <span class="brand-mark">SK</span>
+            SK-TAS
+        </a>
+
+        <nav>
+            <a href="Main.html#projects">Projects</a>
+            <a href="Suggestions.html">Community</a>
+            <a href="Login.html" id="authLink">Log in</a>
+
+            <button class="secondary"
+                    id="signOut" type="button" hidden>
+                Sign out
+            </button>
+        </nav>
+    </header>
+
+    <main>
+
+        <a href="Main.html#projects">
+            ← Back to projects
+        </a>
+
+        <p id="pageMessage"
+           class="message"
+           role="status"
+           aria-live="polite">
+            Loading project details...
+        </p>
+
+        <div id="projectContent" hidden>
+
+            <section class="panel">
+
+                <p class="muted" id="projectNumber"></p>
+
+                <h1 id="projectName">Project details</h1>
+
+                <span id="projectStatus" class="status"></span>
+
+                <p id="projectDescription"></p>
+
+                <button class="secondary"
+                        id="refresh"
+                        type="button">
+                    Refresh records
+                </button>
+
+            </section>
+
+            <section class="panel">
+
+                <h2>Budget summary</h2>
+
+                <div class="metrics">
+
+                    <div class="metric">
+                        <span class="muted">Allocated budget</span>
+                        <strong id="allocatedBudget">—</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span class="muted">Total spent</span>
+                        <strong id="totalSpent">—</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span class="muted">Remaining funds</span>
+                        <strong id="remainingBudget">—</strong>
+                    </div>
+
+                </div>
+
+                <div class="budget-bar">
+                    <div id="budgetFill" class="budget-fill"></div>
+                </div>
+
+                <p class="muted" id="utilization"></p>
+
+            </section>
+
+            <div class="layout">
+
+                <div>
+
+                    <section class="panel">
+
+                        <h2>Recorded expenditures</h2>
+
+                        <p class="muted">
+                            Financial transactions recorded for this project.
+                            Supporting receipt files are restricted to
+                            authorized SK officers.
+                        </p>
+
+                        <div id="expenseList"></div>
+
+                    </section>
+
+                    <section class="panel"
+                             id="privateFeedbackPanel"
+                             hidden>
+
+                        <h2>Individual resident feedback</h2>
+
+                        <p class="muted">
+                            Accessible only to the Chairperson and Secretary.
+                        </p>
+
+                        <div id="privateFeedbackList"></div>
+
+                    </section>
+
+                </div>
+
+                <aside>
+
+                    <section class="panel">
+
+                        <h2>Community feedback</h2>
+
+                        <p class="muted">
+                            Average community rating
+                        </p>
+
+                        <h1 id="averageRating">—</h1>
+
+                        <p id="feedbackCount">0 ratings</p>
+
+                    </section>
+
+                    <section class="panel">
+
+                        <h2>Share your feedback</h2>
+
+                        <p id="feedbackNotice" class="muted">
+                            Verifying your account...
+                        </p>
+
+                        <form id="feedbackForm" hidden>
+
+                            <fieldset id="feedbackFields" disabled>
+
+                                <label for="rating">
+                                    Project rating
+                                </label>
+
+                                <select id="rating" required>
+                                    <option value="">Choose a rating</option>
+                                    <option value="5">5 — Excellent</option>
+                                    <option value="4">4 — Good</option>
+                                    <option value="3">3 — Satisfactory</option>
+                                    <option value="2">2 — Needs improvement</option>
+                                    <option value="1">1 — Poor</option>
+                                </select>
+
+                                <label for="comment">
+                                    Comment (optional)
+                                </label>
+
+                                <textarea id="comment"
+                                          maxlength="1000"
+                                          rows="5"
+                                          placeholder="Share your experience"></textarea>
+
+                                <p class="muted">
+                                    One feedback submission per resident
+                                    per project. Comments are not public.
+                                    Authorized officers can review feedback.
+                                </p>
+
+                                <button class="primary" type="submit">
+                                    Submit feedback
+                                </button>
+
+                            </fieldset>
+
+                        </form>
+
+                        <div id="myFeedback" hidden></div>
+
+                    </section>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer>
+        SK-TAS · Group 2 (SKrrt SKrrt) · Object-Oriented Programming
+    </footer>
+
+</body>
+</html>

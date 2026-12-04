@@ -1,8 +1,10 @@
+
 package com.skrrt.sktas.service;
 
 import com.skrrt.sktas.model.Suggestion;
 import com.skrrt.sktas.model.SuggestionStatus;
 import com.skrrt.sktas.model.SuggestionVote;
+import com.skrrt.sktas.model.AuditAction;
 
 import com.skrrt.sktas.dto.SuggestionVoteResponse;
 
@@ -20,15 +22,19 @@ public class SuggestionVoteService {
 
     private final SuggestionRepository suggestionRepository;
     private final SuggestionVoteRepository voteRepository;
+    private final AuditService auditService;
 
     public SuggestionVoteService(
             SuggestionRepository suggestionRepository,
-            SuggestionVoteRepository voteRepository) {
+            SuggestionVoteRepository voteRepository,
+            AuditService auditService) {
 
         this.suggestionRepository = suggestionRepository;
         this.voteRepository = voteRepository;
+        this.auditService = auditService;
     }
 
+    // Cast a vote for an approved suggestion
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public SuggestionVoteResponse castVote(
             Long suggestionId,
@@ -45,6 +51,7 @@ public class SuggestionVoteService {
 
         validateApproved(suggestion);
 
+        // Prevent duplicate voting
         if (voteRepository
                 .existsBySuggestionIdAndResidentId(
                         suggestionId,
@@ -61,11 +68,23 @@ public class SuggestionVoteService {
                 residentId
         );
 
-        voteRepository.saveAndFlush(vote);
+        SuggestionVote savedVote =
+                voteRepository.saveAndFlush(vote);
 
         long voteCount =
                 voteRepository.countBySuggestionId(
                         suggestionId);
+
+        // Record successful voting activity
+        auditService.recordAction(
+                residentId,
+                AuditAction.VOTE_CAST,
+                savedVote.getVoteId(),
+                "Vote recorded. Suggestion ID: "
+                        + suggestionId
+                        + "; Total votes: "
+                        + voteCount
+        );
 
         return new SuggestionVoteResponse(
                 suggestionId,
@@ -74,6 +93,7 @@ public class SuggestionVoteService {
         );
     }
 
+    // Retrieve public vote count
     @Transactional(readOnly = true)
     public long getVoteCount(Long suggestionId) {
 
@@ -83,6 +103,7 @@ public class SuggestionVoteService {
                 suggestionId);
     }
 
+    // Retrieve personal voting status
     @Transactional(readOnly = true)
     public SuggestionVoteResponse getMyVote(
             Long suggestionId,
@@ -106,6 +127,7 @@ public class SuggestionVoteService {
         );
     }
 
+    // Find an approved suggestion
     private Suggestion findApprovedSuggestion(
             Long suggestionId) {
 
@@ -123,6 +145,7 @@ public class SuggestionVoteService {
         return suggestion;
     }
 
+    // Prevent voting on unapproved suggestions
     private void validateApproved(Suggestion suggestion) {
 
         if (suggestion.getStatus()

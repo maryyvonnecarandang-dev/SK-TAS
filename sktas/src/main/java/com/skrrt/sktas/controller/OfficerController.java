@@ -1,16 +1,21 @@
+
 package com.skrrt.sktas.controller;
 
 import com.skrrt.sktas.dto.CreateOfficerRequest;
 import com.skrrt.sktas.dto.UserResponse;
+import com.skrrt.sktas.dto.UpdateOfficerStatusRequest;
 import com.skrrt.sktas.model.User;
 import com.skrrt.sktas.service.UserService;
+import com.skrrt.sktas.security.SktasUserDetails;
 import com.skrrt.sktas.exception.DuplicateEmailException;
-import java.util.List;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import com.skrrt.sktas.dto.UpdateOfficerStatusRequest;
+
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -56,38 +61,40 @@ public class OfficerController {
                                 officer.isEnabled())));
     }
 
+    // Update officer account status
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<UserResponse> updateOfficerStatus(
+            @PathVariable Long id,
+            @RequestBody UpdateOfficerStatusRequest request,
+            @AuthenticationPrincipal SktasUserDetails principal) {
 
-// Update officer account status
-@PatchMapping("/{id}/status")
-public ResponseEntity<UserResponse> updateOfficerStatus(
-        @PathVariable Long id,
-        @RequestBody UpdateOfficerStatusRequest request) {
-
-    return ResponseEntity.of(
-            userService.updateOfficerStatus(
-                    id,
-                    request.enabled()
-            ).map(officer -> new UserResponse(
-                    officer.getUserId(),
-                    officer.getFullName(),
-                    officer.getEmail(),
-                    officer.getRole(),
-                    officer.isEnabled()
-            ))
-    );
-}
-
+        return ResponseEntity.of(
+                userService.updateOfficerStatus(
+                        id,
+                        request.enabled(),
+                        principal.getUserId()
+                ).map(officer -> new UserResponse(
+                        officer.getUserId(),
+                        officer.getFullName(),
+                        officer.getEmail(),
+                        officer.getRole(),
+                        officer.isEnabled()
+                ))
+        );
+    }
 
     // Create an officer account
     @PostMapping
     public ResponseEntity<UserResponse> createOfficer(
-            @RequestBody CreateOfficerRequest request) {
+            @RequestBody CreateOfficerRequest request,
+            @AuthenticationPrincipal SktasUserDetails principal) {
 
         User officer = userService.createOfficer(
                 request.fullName(),
                 request.email(),
                 request.password(),
-                request.role());
+                request.role(),
+                principal.getUserId());
 
         UserResponse response = new UserResponse(
                 officer.getUserId(),

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Financial Reports | SK-TAS</title>
+
+    <link rel="stylesheet" href="css/common.css">
+
+    <script src="js/core/sk-api.js"></script>
+    <script src="js/pages/Generate-Report.js" defer></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        body {
+            margin: 0;
+            background: #F3F5F9;
+            color: #1A2238;
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        header {
+            background: #12306B;
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        header a {
+            color: white;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 1300px;
+            margin: auto;
+            padding: 28px 24px;
+        }
+
+        h1, h2, h3 {
+            color: #12306B;
+            margin-top: 0;
+        }
+
+        .panel {
+            background: white;
+            padding: 24px;
+            border: 1px solid #E1E5EE;
+            border-radius: 14px;
+            margin-bottom: 24px;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .metric {
+            background: #F3F5F9;
+            padding: 18px;
+            border-radius: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .metric strong {
+            display: block;
+            font-size: 25px;
+            color: #12306B;
+            margin-top: 8px;
+        }
+
+        .muted {
+            font-size: 14px;
+            color: #55607A;
+        }
+
+        select, button {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        select {
+            border: 1px solid #C7CEDD;
+            background: white;
+            max-width: 100%;
+        }
+
+        button {
+            border: 0;
+            background: #12306B;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .secondary {
+            background: #E6EAF3;
+            color: #12306B;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+            border-bottom: 1px solid #E1E5EE;
+            overflow-wrap: anywhere;
+        }
+
+        th {
+            background: #E6EAF3;
+            color: #12306B;
+        }
+
+        .message {
+            padding: 14px;
+            border-radius: 8px;
+            background: #E6EAF3;
+            color: #12306B;
+            margin-bottom: 20px;
+        }
+
+        .message.error {
+            background: #FDE8E8;
+            color: #B3261E;
+        }
+
+        .report-footer {
+            border-top: 1px solid #E1E5EE;
+            padding-top: 18px;
+            margin-top: 28px;
+        }
+
+        @media (max-width: 850px) {
+            .metrics {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media print {
+            @page { size: A4 landscape; margin: 12mm; }
+
+            body { background: white; }
+
+            header, .no-print {
+                display: none !important;
+            }
+
+            main {
+                max-width: none;
+                padding: 0;
+            }
+
+            .panel {
+                border: none;
+                padding: 0;
+                margin-bottom: 18px;
+                box-shadow: none;
+            }
+
+            .metrics {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+
+            .metric {
+                border: 1px solid #D1D5DB;
+                break-inside: avoid;
+            }
+
+            .table-wrap {
+                overflow: visible;
+            }
+
+            thead { display: table-header-group; }
+            tr { break-inside: avoid; }
+
+            th, td {
+                font-size: 10px;
+                padding: 7px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="Officer-Dashboard.html">
+        SK-TAS | Financial Reports
+    </a>
+
+    <a href="Officer-Dashboard.html">
+        Back to dashboard
+    </a>
+</header>
+
+<main>
+
+    <h1 class="no-print">Generate financial report</h1>
+
+    <p id="pageMessage"
+       class="message no-print"
+       role="status"
+       aria-live="polite">
+        Verifying account permissions...
+    </p>
+
+    <section class="panel no-print"
+             id="reportControls" hidden>
+
+        <h2>Report selection</h2>
+
+        <div class="toolbar">
+
+            <label for="projectSelect">Select project:</label>
+
+            <select id="projectSelect" disabled>
+                <option value="all">All projects</option>
+            </select>
+
+            <button id="generateButton" type="button" disabled>
+                Generate report
+            </button>
+
+            <button id="printButton"
+                    class="secondary"
+                    type="button"
+                    disabled>
+                Print / Save as PDF
+            </button>
+
+        </div>
+
+        <p class="muted">
+            Reports reflect financial records retrieved
+            from the system when generated.
+        </p>
+
+    </section>
+
+    <article id="reportContent" hidden>
+
+        <section class="panel">
+
+            <p class="muted">
+                SANGGUNIANG KABATAAN
+            </p>
+
+            <h1>Financial Transparency Report</h1>
+
+            <p>
+                SK Transparency and Accountability System
+            </p>
+
+            <h2 id="reportTitle"></h2>
+
+            <p class="muted" id="generatedAt"></p>
+            <p class="muted" id="generatedBy"></p>
+
+            <div class="metrics">
+
+                <div class="metric">
+                    <span class="muted">Allocated budget</span>
+                    <strong id="totalBudget"></strong>
+                </div>
+
+                <div class="metric">
+                    <span class="muted">Total expenditures</span>
+                    <strong id="totalSpent"></strong>
+                </div>
+
+                <div class="metric">
+                    <span class="muted">Remaining funds</span>
+                    <strong id="remainingFunds"></strong>
+                </div>
+
+                <div class="metric">
+                    <span class="muted">Budget utilization</span>
+                    <strong id="utilization"></strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Project budget breakdown</h2>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Status</th>
+                            <th>Allocated</th>
+                            <th>Spent</th>
+                            <th>Remaining</th>
+                            <th>Utilization</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="projectRows"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Recorded expenditures</h2>
+
+            <p id="expenseCount" class="muted"></p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Expense ID</th>
+                            <th>Date</th>
+                            <th>Project</th>
+                            <th>Expense</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="expenseRows"></tbody>
+                </table>
+            </div>
+
+            <p>
+                <strong id="expenseTotal"></strong>
+            </p>
+
+        </section>
+
+        <footer class="report-footer">
+
+            <p class="muted">
+                Generated from SK-TAS financial records.
+                This report is intended for review and
+                transparency purposes and is not a certified audit.
+            </p>
+
+            <p class="muted">
+                Group 2 (SKrrt SKrrt) —
+                Object-Oriented Programming
+            </p>
+
+        </footer>
+
+    </article>
+
+</main>
+</body>
+</html>
