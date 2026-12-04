@@ -346,7 +346,7 @@
             `).join('') +
             `<small class="live-muted">
                 These are your assigned backend permissions.
-                Management interfaces are being integrated.
+                Use the available sidebar tools to manage SK records.
             </small>`;
 
         const canViewAnomalies = hasRole(
