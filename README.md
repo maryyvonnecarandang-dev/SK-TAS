@@ -253,8 +253,9 @@ sequenceDiagram
 
 
 ## Screenshots
-
-
+<img width="2048" height="1250" alt="b9a85cfe-2d69-44a8-9f9a-a58209abee71" src="https://github.com/user-attachments/assets/19c06b72-47fa-4110-bfbd-d3195b5e41d4" />
+<img width="2048" height="1248" alt="6845d5d1-e407-4dfc-8dbb-8243e2322d83" src="https://github.com/user-attachments/assets/068c76b1-bb14-4ef0-9f64-fcb4c87b18d6" />
+<img width="2048" height="1247" alt="2465e473-750d-4448-95e0-3ee1edc15b3f" src="https://github.com/user-attachments/assets/7d98c95b-91ca-4aac-987e-d6e948240a63" />
 
 
 ## Known Limitations
@@ -290,5 +291,10 @@ for wider youth accessibility
 Developed by the SK-TAS project team:
 - Carandang, Mary Yvonne C.
 - Carro, John Kristian Shine D.
-- Deblois, Brian
-- Dorado, John Leonard
+- Deblois, Brian Eric C.
+- Dorado, John Leonard S.
+
+---
+
+<h3 align = "center"> ~ Promoting Transparency. Strengthening Accountability. Empowering Communities. ~ </h3>
+<h1 align="center"> - SK-TAS - </h1>
