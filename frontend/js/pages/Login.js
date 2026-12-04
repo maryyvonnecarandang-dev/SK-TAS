@@ -1,28 +1,100 @@
+
 (function () {
-  var params = new URLSearchParams(location.search);
-  var next = SK.Guard.safeNext(params.get('next'));
-  var reason = params.get('reason');
-  var notice = document.getElementById('loginNotice');
-  var errorMsg = document.getElementById('errorMsg');
-  var msgs = { login: 'Please log in to continue.', officer: 'That page is for SK officers only. Log in with an officer account.' };
-  if (msgs[reason]) { notice.textContent = msgs[reason]; notice.hidden = false; }
-  if (next) document.getElementById('regLink').href = 'Register.html?next=' + encodeURIComponent(next);
+    'use strict';
 
-  // Already signed in as an officer? Go straight to the dashboard.
-  if (SK.Auth.isOfficer() && !reason) { location.replace('Officer-Dashboard.html'); return; }
+    const form = document.getElementById('loginForm');
+    const notice = document.getElementById('loginNotice');
+    const errorMsg = document.getElementById('errorMsg');
+    const submitButton = form.querySelector('button[type="submit"]');
 
-  document.getElementById('loginForm').addEventListener('submit', function (event) {
-    event.preventDefault();
-    var r = SK.Auth.login(document.getElementById('username').value, document.getElementById('password').value);
-    if (!r.ok) { errorMsg.textContent = r.error; errorMsg.style.display = 'block'; return; }
-    errorMsg.style.display = 'none';
-    var officer = SK.Auth.OFFICER_ROLES.indexOf(r.user.role) >= 0;
-    var officerOnly = /^(Officer-|Record-Expense|Generate-Report)/;
-    if (officer) {
-      // officers continue to the page they were heading to (e.g. a project's details), else the dashboard
-      window.location.href = next || 'Officer-Dashboard.html';
-    } else {
-      window.location.href = (next && !officerOnly.test(next)) ? next : 'Suggestions.html';
+    function showError(message) {
+        errorMsg.textContent = message;
+        errorMsg.style.display = 'block';
     }
-  });
+
+    function showSession(user) {
+        const roles = (user.roles || []).map(
+            role => role.replace(/^ROLE_/, '')
+        );
+
+        notice.hidden = false;
+        notice.textContent =
+            'Successfully signed in as ' + user.email +
+            ' | Role: ' + roles.join(', ');
+
+        form.style.display = 'none';
+
+        const logoutButton = document.createElement('button');
+
+        logoutButton.type = 'button';
+        logoutButton.textContent = 'Log out';
+        logoutButton.className = 'btn-p';
+        logoutButton.style.marginTop = '12px';
+
+        logoutButton.addEventListener('click', async function () {
+            logoutButton.disabled = true;
+
+            try {
+                await SKApi.Auth.logout();
+                window.location.reload();
+            } catch (error) {
+                logoutButton.disabled = false;
+                window.alert(error.message);
+            }
+        });
+
+        notice.appendChild(document.createElement('br'));
+        notice.appendChild(logoutButton);
+    }
+
+    async function initialize() {
+        submitButton.disabled = true;
+
+        try {
+            const user = await SKApi.Auth.current();
+
+            if (user) {
+                showSession(user);
+            }
+        } catch (error) {
+            showError(error.message);
+        } finally {
+            submitButton.disabled = false;
+        }
+    }
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        const email = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        errorMsg.style.display = 'none';
+        submitButton.disabled = true;
+        submitButton.textContent = 'Signing in...';
+
+        try {
+            const user = await SKApi.Auth.login(email, password);
+
+            if (!user) {
+                throw new Error('Unable to verify your session.');
+            }
+
+            form.reset();
+            showSession(user);
+
+        } catch (error) {
+            showError(
+                error.status === 401
+                    ? 'Incorrect email or password.'
+                    : error.message
+            );
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Log in';
+        }
+    });
+
+    initialize();
+
 })();

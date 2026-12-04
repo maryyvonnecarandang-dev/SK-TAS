@@ -31,16 +31,13 @@ public SecurityFilterChain securityFilterChain(
                         DispatcherType.ERROR
                 ).permitAll()
 
-                // Allow internal error handling
-                .dispatcherTypeMatchers(
-                DispatcherType.ERROR
-                ).permitAll()
-
-                // Allow frontend stylesheets and API connection layer
+                // Allow integrated frontend pages and resources
                 .requestMatchers(
-                        HttpMethod.GET,
-                        "/css/**",
-                        "/js/core/sk-api.js"
+                    HttpMethod.GET,
+            "/Login.html",
+                   "/css/**",
+                "/js/core/sk-api.js",
+              "/js/pages/Login.js"
                 ).permitAll()
 
                 // Public transparency endpoints
