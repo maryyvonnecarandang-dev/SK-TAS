@@ -277,7 +277,11 @@
                     : BADGE.Upcoming;
 
             return `
-                <div class="pcard" style="
+                <a class="pcard"
+                   href="Project-Detail-Resident.html?id=${esc(encodeURIComponent(String(project.projectId)))}"
+                   style="
+                    text-decoration: none;
+                    color: inherit;
                     min-width: 0;
                     background: #FFFFFF;
                     border: 1px solid #E1E5EE;
@@ -378,9 +382,51 @@
 
                     </div>
 
-                </div>
+                    <span style="color: #12306B; font-weight: 600">
+                        View project details and feedback →
+                    </span>
+                </a>
             `;
         }).join('');
+    }
+
+    // Update community participation based on the server session.
+    function renderCommunityBanner(user) {
+        const title = document.getElementById('communityTitle');
+        const description = document.getElementById('communityDescription');
+        const action = document.getElementById('communityAction');
+
+        const roles = (user?.roles || []).map(
+            role => role.replace(/^ROLE_/, '')
+        );
+
+        if (!user) {
+            title.textContent = 'Got an idea for the community?';
+
+            description.textContent =
+                'Create a resident account to submit suggestions, vote, and share feedback.';
+
+            action.textContent = 'Create an account';
+            action.href = 'Register.html';
+
+        } else if (roles.includes('RESIDENT')) {
+            title.textContent = 'Have a say in your community.';
+
+            description.textContent =
+                'Submit your ideas, vote on approved suggestions, and share project feedback.';
+
+            action.textContent = 'Join community discussions';
+            action.href = 'Suggestions.html';
+
+        } else {
+            title.textContent = 'Community participation';
+
+            description.textContent =
+                'Explore approved suggestions and resident priorities.';
+
+            action.textContent = 'View suggestions';
+            action.href = 'Suggestions.html';
+        }
     }
 
     // Initialize header and check server session
@@ -414,10 +460,12 @@
         try {
             const user = await SKApi.Auth.current();
 
-            if (user) {
-                authLink.textContent = 'My account';
-                authLink.href = 'Login.html';
-            }
+            authLink.textContent = user ? 'My account' : 'Log in';
+            authLink.href = 'Login.html';
+
+            renderCommunityBanner(user);
+
+            if (header) updateHeaderHeight();
 
         } catch (error) {
             console.error(
@@ -489,6 +537,11 @@
             renderProjects();
         }
     );
+
+    // Refresh restored browser pages after account changes.
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) window.location.reload();
+    });
 
     // Initialize dashboard
     initializeHeader();

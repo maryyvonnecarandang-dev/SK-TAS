@@ -28,6 +28,16 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
 
+                // Public community and project detail interfaces
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/Suggestions.html",
+                    "/Project-Detail-Resident.html",
+                    "/js/pages/Suggestions.js",
+                    "/js/pages/Project-Detail-Resident.js"
+                ).permitAll()
+
+
                 // Allow internal error handling
                 .dispatcherTypeMatchers(
                     DispatcherType.ERROR

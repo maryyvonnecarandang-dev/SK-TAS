@@ -181,6 +181,32 @@
     function renderAccount() {
         const roleName = ROLE_NAMES[currentRole];
 
+        const oldSuggestionLink = $('suggestionReviewNav');
+
+        if (oldSuggestionLink) {
+            oldSuggestionLink.remove();
+        }
+
+        if (hasRole('CHAIRPERSON')) {
+            const link = document.createElement('a');
+
+            link.id = 'suggestionReviewNav';
+            link.href = 'Suggestions.html#reviewPanel';
+            link.textContent = 'Review suggestions';
+
+            const projectLink = $('projectManagementNav');
+
+            if (projectLink) {
+                projectLink.insertAdjacentElement(
+                    'afterend',
+                    link
+                );
+            } else {
+                $('officerNav').appendChild(link);
+            }
+        }
+
+
         const oldExpenseLink = $('expenseManagementNav');
 
         if (oldExpenseLink) {

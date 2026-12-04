@@ -1,110 +1,415 @@
+
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1" name="viewport" />
-    <title>Suggestions</title>
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet" />
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Community Suggestions | SK-TAS</title>
+
     <link rel="stylesheet" href="css/common.css">
-    <link rel="stylesheet" href="css/Suggestions-Page.css">
+
+    <script src="js/core/sk-api.js"></script>
+    <script src="js/pages/Suggestions.js" defer></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        body {
+            margin: 0;
+            background: #F3F5F9;
+            color: #1A2238;
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        header {
+            background: white;
+            padding: 18px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            border-bottom: 1px solid #E1E5EE;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: 700;
+            color: #12306B;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            background: #FFBD00;
+            padding: 10px;
+            border-radius: 9px;
+            margin-right: 8px;
+        }
+
+        nav, .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        nav a {
+            color: #12306B;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .hero {
+            background: #12306B;
+            color: white;
+            padding: 40px 5%;
+        }
+
+        .hero h1 {
+            color: white;
+            margin: 0 0 12px;
+            font-size: 34px;
+        }
+
+        main {
+            max-width: 1250px;
+            padding: 28px 24px;
+            margin: auto;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #E1E5EE;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        h2, h3 {
+            color: #12306B;
+            margin-top: 0;
+        }
+
+        .record {
+            border: 1px solid #E1E5EE;
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .record h3 {
+            margin: 10px 0;
+        }
+
+        .muted {
+            color: #55607A;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input, textarea {
+            width: 100%;
+            border: 1px solid #C7CEDD;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+            font: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        fieldset {
+            padding: 0;
+            margin: 0;
+            border: 0;
+            min-width: 0;
+        }
+
+        button {
+            border: 0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .primary {
+            background: #12306B;
+            color: white;
+        }
+
+        .secondary {
+            background: #E6EAF3;
+            color: #12306B;
+        }
+
+        .danger {
+            background: #FDE8E8;
+            color: #B3261E;
+        }
+
+        .status {
+            display: inline-block;
+            background: #E6EAF3;
+            color: #12306B;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status.APPROVED {
+            background: #D8F1EA;
+            color: #0B5D4B;
+        }
+
+        .status.PENDING {
+            background: #FFF1C9;
+            color: #6B4A00;
+        }
+
+        .status.REJECTED {
+            background: #FDE8E8;
+            color: #B3261E;
+        }
+
+        .message {
+            background: #E6EAF3;
+            color: #12306B;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .message.success {
+            background: #D8F1EA;
+            color: #0B5D4B;
+        }
+
+        .message.error {
+            background: #FDE8E8;
+            color: #B3261E;
+        }
+
+        .project-link {
+            display: block;
+            padding: 12px 0;
+            color: #12306B;
+            font-weight: 600;
+        }
+
+        footer {
+            text-align: center;
+            padding: 24px;
+            color: #55607A;
+        }
+
+        @media (max-width: 850px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 
 <body>
-    <div class="inline-style-1">
 
-        <!-- Header -->
-        <header class="inline-style-2">
-            <div class="inline-style-3">
-                <a class="inline-style-4" href="Main.html">
-                    <div class="inline-style-5">SK</div>
-                    <div class="inline-style-6">
-                        <span class="inline-style-7">SK-TAS</span>
-                        <span class="inline-style-8">Transparency and Accountability System</span>
+    <header>
+        <a class="brand" href="Main.html">
+            <span class="brand-mark">SK</span>
+            SK-TAS
+        </a>
+
+        <nav>
+            <a href="Main.html#projects">Projects</a>
+            <a href="Main.html#budget">Budget</a>
+            <a href="Suggestions.html">Community</a>
+
+            <a href="Officer-Dashboard.html"
+               id="dashboardLink" hidden>
+                Officer dashboard
+            </a>
+
+            <a href="Login.html" id="authLink">
+                Log in
+            </a>
+
+            <button class="secondary"
+                    id="signOut"
+                    type="button" hidden>
+                Sign out
+            </button>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Community suggestions</h1>
+
+        <p>
+            Share your ideas and support projects
+            that benefit the community.
+        </p>
+    </section>
+
+    <main>
+
+        <p id="pageMessage"
+           class="message"
+           role="status"
+           aria-live="polite">
+            Loading community records...
+        </p>
+
+        <div class="layout">
+
+            <div>
+
+                <section class="panel">
+
+                    <div class="actions">
+                        <h2>Approved suggestions</h2>
+
+                        <button class="secondary"
+                                id="refresh"
+                                type="button">
+                            Refresh
+                        </button>
                     </div>
-                </a>
 
-                <nav class="inline-style-9">
-                    <a class="navlink" href="Main.html#projects">Projects</a>
-                    <a class="navlink" href="Main.html#budget">Budget</a>
-                    <a class="navlink inline-style-10" href="Suggestions.html">Suggestions</a>
-                    <a class="navlink" href="Main.html#reports">Reports</a>
-                    <a class="btn-p inline-style-11" href="Login.html" id="authLink">Log in</a>
-                </nav>
-            </div>
-        </header>
+                    <p class="muted">
+                        Residents may vote once on each
+                        approved suggestion.
+                    </p>
 
-        <main class="inline-style-12">
-            <div class="inline-style-13">
-                <h1 class="inline-style-14">Community suggestions</h1>
-                <p class="inline-style-15">Vote on the ideas you want the SK council to prioritize, or propose your own. The most voted ideas help officers decide what to fund next.</p>
-            </div>
-
-            <div class="inline-style-16">
-                <!-- Suggestion list -->
-                <section aria-label="Suggestions" aria-live="polite" class="inline-style-17" id="suggList"></section>
-
-                <!-- Suggest form -->
-                <aside class="inline-style-18">
-                    <h2 class="inline-style-19">Propose a project</h2>
-                    <p class="inline-style-20">Tell the council what your community needs.</p>
-
-                    <div class="inline-style-21" hidden="" id="authNotice">
-                        <span id="authNoticeText"></span>
-
-                        <span class="inline-style-22">
-                            <a class="btn-p inline-style-23" href="Login.html?next=Suggestions.html">Log in</a>
-                            <a class="inline-style-24" href="Register.html?next=Suggestions.html">Register as youth or resident</a>
-                        </span>
+                    <div id="suggList">
+                        Loading suggestions...
                     </div>
 
-                    <form class="inline-style-25" id="sForm" novalidate="">
-                        <div class="inline-style-26">
-                            <label class="inline-style-27" for="s-title">Project idea</label>
-                            <input aria-describedby="e-title" class="inline-style-28" id="s-title" maxlength="80" name="title" placeholder="e.g. Youth coding class" type="text" />
-                            <span class="err" id="e-title" role="alert"></span>
-                        </div>
+                </section>
 
-                        <div class="inline-style-29">
-                            <label class="inline-style-30" for="s-cat">Category</label>
+                <section class="panel"
+                         id="minePanel" hidden>
 
-                            <select aria-describedby="e-category" class="inline-style-31" id="s-cat" name="category">
-                                <option>Education</option>
-                                <option>Sports</option>
-                                <option>Health</option>
-                                <option>Environment</option>
-                                <option>Livelihood</option>
-                                <option>Other</option>
-                            </select>
+                    <h2>My suggestions</h2>
 
-                            <span class="err" id="e-category" role="alert"></span>
-                        </div>
+                    <p class="muted">
+                        Track the status of your submitted ideas.
+                    </p>
 
-                        <div class="inline-style-32">
-                            <label class="inline-style-33" for="s-desc">Why is it needed?</label>
-                            <textarea aria-describedby="e-description c-desc" class="inline-style-34" id="s-desc" maxlength="500" name="description" placeholder="Describe the idea and who it helps" rows="4"></textarea>
-                            
-                            <div class="inline-style-35">
-                                <span class="err" id="e-description" role="alert"></span>
-                                <span class="inline-style-36" id="c-desc">0 / 500</span>
-                            </div>
-                        </div>
-                        <button class="btn-p inline-style-37" type="submit">Submit suggestion</button>
+                    <div id="mineList"></div>
+                </section>
+
+                <section class="panel"
+                         id="reviewPanel" hidden>
+
+                    <h2>Review resident suggestions</h2>
+
+                    <p class="muted">
+                        Chairperson approval is required
+                        before suggestions become public.
+                    </p>
+
+                    <div id="reviewList"></div>
+                </section>
+
+            </div>
+
+            <aside>
+
+                <section class="panel">
+
+                    <h2>Propose a project</h2>
+
+                    <p class="muted">
+                        Tell the council what your community needs.
+                    </p>
+
+                    <div id="authNotice">
+                        Verifying your account...
+                    </div>
+
+                    <form id="sForm" hidden>
+
+                        <fieldset id="suggestionFields" disabled>
+
+                            <label for="s-title">
+                                Project idea
+                            </label>
+
+                            <input id="s-title"
+                                   maxlength="150"
+                                   placeholder="e.g. Youth coding workshop"
+                                   required>
+
+                            <label for="s-desc">
+                                Why is it needed?
+                            </label>
+
+                            <textarea id="s-desc"
+                                      maxlength="2000"
+                                      rows="5"
+                                      placeholder="Describe your idea"
+                                      required></textarea>
+
+                            <p class="muted" id="c-desc">
+                                0 / 2000
+                            </p>
+
+                            <button class="primary" type="submit">
+                                Submit suggestion
+                            </button>
+
+                        </fieldset>
+
                     </form>
-                </aside>
-            </div>
-        </main>
 
-        <footer class="inline-style-38">
-            <div class="inline-style-39">SK-TAS · Group 2 (SKrrt SKrrt) · Object-Oriented Programming</div>
-        </footer>
-    </div>
+                </section>
 
-    <script src="js/core/sk-core.js"></script>
-    <script src="js/core/SKModels.js"></script>
-    <script src="js/pages/Suggestions.js" defer></script>
+                <section class="panel">
+
+                    <h2>Project feedback</h2>
+
+                    <p class="muted">
+                        View project details and share your feedback.
+                    </p>
+
+                    <div id="projectLinks"></div>
+
+                </section>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <footer>
+        SK-TAS · Group 2 (SKrrt SKrrt) · Object-Oriented Programming
+    </footer>
+
 </body>
-
 </html>

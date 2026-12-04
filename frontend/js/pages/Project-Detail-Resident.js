@@ -1,252 +1,444 @@
-(function () {
-  var u = SK.Auth.current();
-  if (!u) { document.documentElement.style.visibility = 'hidden'; location.replace(SK.loginUrl('Project-Detail-Resident.html' + location.search + location.hash, 'login')); return; }
-  if (SK.Auth.isOfficer()) { document.documentElement.style.visibility = 'hidden'; location.replace('Project-Detail.html' + location.search + location.hash); return; }
-  SK.initPublicHeader();
-})();
 
 (function () {
-  var KEY = 'skProjects';
-  var STAGES = ['Planning', 'Budget Approval', 'Implementation', 'Monitoring', 'Completed'];
-  var BADGE = {
-    'Planning': 'background: #E6EAF3; color: #34415E',
-    'Budget Approval': 'background: #FFF1C9; color: #6B4A00',
-    'Implementation': 'background: #DCE8FF; color: #1B3F8F',
-    'Monitoring': 'background: #EADFFB; color: #4A2D91',
-    'Completed': 'background: #D8F1EA; color: #0B5D4B'
-  };
-  var CELL = 'padding: 14px 12px; border-bottom: 1px solid #EEF1F6';
-  var CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-  var RECEIPT_ICON = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#55607A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>';
+    'use strict';
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-  function num(v) { v = Number(v); return isFinite(v) ? v : 0; }
-  function clamp(n) { return Math.max(0, Math.min(100, n)); }
-  function peso(n) {
-    n = num(n);
-    var s = '\u20B1' + Math.abs(n).toLocaleString('en-PH', { maximumFractionDigits: 2 });
-    return n < 0 ? '-' + s : s;
-  }
-  function fmtDate(v) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
-    var d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(v);
-    if (isNaN(d.getTime())) return '';
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  }
-  function bar(pct, h, color) {
-    return '<div style="height: ' + h + 'px; border-radius: 999px; background: #E6EAF3; overflow: hidden">' +
-      '<div style="height: 100%; border-radius: 999px; background: ' + color + '; width: ' + pct + '%"></div></div>';
-  }
-  function safeImg(src) {
-    return typeof src === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(src) ? src : '';
-  }
+    const $ = id => document.getElementById(id);
 
-  function loadProject(id) {
-    try {
-      var raw = localStorage.getItem(KEY);
-      var arr = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(arr)) return null;
-      for (var i = 0; i < arr.length; i++) {
-        var p = arr[i];
-        if (p && typeof p === 'object' && String(p.id) === id) {
-          return {
-            id: String(p.id),
-            title: String(p.title || 'Untitled project'),
-            category: String(p.category || 'Other'),
-            status: STAGES.indexOf(p.status) >= 0 ? p.status : 'Planning',
-            projectApprovalStatus: String(p.projectApprovalStatus || p.approvalStatus || 'Pending'),
-            budgetApprovalStatus: String(p.budgetApprovalStatus || 'Pending'),
-            rejectionReason: String(p.rejectionReason || ''),
-            budgetRejectionReason: String(p.budgetRejectionReason || ''),
-            description: String(p.description || ''),
-            budget: Math.max(0, num(p.budget)),
-            completion: clamp(num(p.completion)),
-            expenses: String(p.budgetApprovalStatus || 'Pending') === 'Approved' ? (Array.isArray(p.expenses) ? p.expenses.filter(function (e) { return e && typeof e === 'object'; }) : []) : [],
-            createdBy: String(p.createdBy || ''),
-            progressBy: String(p.progressBy || '')
-          };
+    const id = new URLSearchParams(
+        window.location.search
+    ).get('id');
+
+    const form = $('feedbackForm');
+
+    let user = null;
+    let roles = [];
+    let busy = false;
+    let ready = false;
+    let submitted = false;
+
+    function hasRole(role) {
+        return roles.includes(role);
+    }
+
+    function element(tag, text = '', className = '') {
+        const node = document.createElement(tag);
+
+        node.textContent = text;
+
+        if (className) node.className = className;
+
+        return node;
+    }
+
+    function peso(value) {
+        return new Intl.NumberFormat('en-PH', {
+            style: 'currency',
+            currency: 'PHP'
+        }).format(Number(value));
+    }
+
+    function notify(message, type = '') {
+        $('pageMessage').textContent = message;
+        $('pageMessage').className = 'message ' + type;
+    }
+
+    function syncControls() {
+        $('feedbackFields').disabled =
+            !ready ||
+            busy ||
+            submitted ||
+            !hasRole('RESIDENT');
+
+        $('refresh').disabled = busy;
+        $('signOut').disabled = busy;
+    }
+
+    async function run(task) {
+        if (busy) return;
+
+        busy = true;
+        syncControls();
+
+        try {
+            await task();
+
+        } catch (error) {
+            if (error.status === 401) {
+                window.location.replace('Login.html');
+
+            } else {
+                notify(
+                    error.message || 'Unable to retrieve project data.',
+                    'error'
+                );
+            }
+
+        } finally {
+            busy = false;
+            syncControls();
         }
-      }
-      return null;
-    } catch (e) { return null; }
-  }
+    }
 
-  var app = document.getElementById('app');
-  var id = new URLSearchParams(window.location.search).get('id') || '';
-  var p = id ? loadProject(id) : null;
-  if (p && window.SK && SK.ProjectWorkflow) { var wf = SK.ProjectWorkflow.list().filter(function (x) { return String(x.id) === String(id); })[0]; if (wf) { p.status = wf.status; p.completion = wf.completion; p.projectApprovalStatus = wf.projectApprovalStatus; p.budgetApprovalStatus = wf.budgetApprovalStatus; p.rejectionReason = wf.rejectionReason; p.budgetRejectionReason = wf.budgetRejectionReason; } }
+    function renderProject(project, budget) {
+        $('projectNumber').textContent =
+            'Project #' + project.projectId;
 
-  function notFound() {
-    document.title = 'Project not found';
-    app.innerHTML =
-      '<div style="background: #FFFFFF; border: 1px solid #E1E5EE; border-radius: 14px; padding: 40px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px">' +
-      '<h1 style="margin: 0; font-family: \'Space Grotesk\', sans-serif; font-weight: 700; font-size: 32px">Project not found</h1>' +
-      '<p style="margin: 0; color: #55607A; line-height: 1.55">This project does not exist or has not been added by the SK officers yet.</p>' +
-      '<a href="Main.html#projects" style="font-weight: 600; text-decoration: none">\u2190 Back to the public portal</a>' +
-      '</div>';
-  }
+        $('projectName').textContent =
+            project.projectName;
 
-  function stageTracker() {
-    var idx = STAGES.indexOf(p.status);
-    var allDone = p.status === 'Completed';
-    return STAGES.map(function (name, i) {
-      var last = i === STAGES.length - 1;
-      var done = i < idx || (allDone && i === idx);
-      var current = i === idx && !allDone;
-      var dot, label, line;
-      if (done) {
-        dot = '<div style="width: 32px; height: 32px; flex: none; border-radius: 999px; background: #12306B; display: flex; align-items: center; justify-content: center">' + CHECK + '</div>';
-        line = '#12306B';
-        label = '<span style="font-size: 13px; color: #55607A">Done</span>';
-      } else if (current) {
-        dot = '<div style="width: 32px; height: 32px; flex: none; border-radius: 999px; background: #FFFFFF; border: 4px solid #F5B400"></div>';
-        line = '#D5DAE6';
-        label = '<span style="font-size: 13px; font-weight: 600; color: #1B3F8F">Current stage</span>';
-      } else {
-        dot = '<div style="width: 32px; height: 32px; flex: none; border-radius: 999px; background: #E6EAF3"></div>';
-        line = '#D5DAE6';
-        label = '<span style="font-size: 13px; color: #55607A">Upcoming</span>';
-      }
-      return '<li style="flex: ' + (last ? '0 1' : '1 1') + ' 160px; min-width: 0; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">' +
-        '<div style="display: flex; align-items: center; width: 100%">' + dot + (last ? '' : '<div style="flex: 1; height: 3px; background: ' + line + '"></div>') + '</div>' +
-        '<span style="font-weight: 600' + (done || current ? '' : '; color: #55607A') + '">' + esc(name) + '</span>' + label +
-        '</li>';
-    }).join('');
-  }
+        $('projectStatus').textContent =
+            project.status;
 
-  function render() {
-    document.title = p.title + ' \u00B7 SK-TAS';
-    var expenses = p.expenses.slice().sort(function (a, b) {
-      return String(b.date || '').localeCompare(String(a.date || '')) || num(b.at) - num(a.at);
+        $('projectDescription').textContent =
+            project.description || 'No description provided.';
+
+        $('allocatedBudget').textContent =
+            peso(budget.allocatedBudget);
+
+        $('totalSpent').textContent =
+            peso(budget.totalExpenses);
+
+        $('remainingBudget').textContent =
+            peso(budget.remainingBudget);
+
+        const percent =
+            Number(budget.utilizationPercentage);
+
+        $('budgetFill').style.width =
+            Math.max(0, Math.min(100, percent)) + '%';
+
+        $('utilization').textContent =
+            percent.toFixed(2) + '% of allocated budget used';
+
+        document.title =
+            project.projectName + ' | SK-TAS';
+    }
+
+    function renderExpenses(expenses) {
+        const list = $('expenseList');
+
+        list.replaceChildren();
+
+        if (!expenses.length) {
+            list.textContent =
+                'No recorded expenditures yet.';
+            return;
+        }
+
+        expenses.forEach(expense => {
+            const card = element('article', '', 'record');
+
+            card.append(
+                element(
+                    'small',
+                    'Expense #' + expense.expenseId,
+                    'muted'
+                ),
+                element('h3', expense.expenseName),
+                element('strong', peso(expense.amount)),
+                element('p', expense.description || 'No description.'),
+                element(
+                    'small',
+                    'Expense date: ' + expense.expenseDate,
+                    'muted'
+                )
+            );
+
+            list.appendChild(card);
+        });
+    }
+
+    function renderSummary(summary) {
+        $('feedbackCount').textContent =
+            summary.feedbackCount +
+            (summary.feedbackCount === 1 ? ' rating' : ' ratings');
+
+        $('averageRating').textContent =
+            summary.averageRating == null
+                ? 'No ratings yet'
+                : Number(summary.averageRating).toFixed(2) + ' / 5';
+    }
+
+    function feedbackCard(feedback) {
+        const card = element('article', '', 'record');
+
+        card.append(
+            element(
+                'strong',
+                'Rating: ' + feedback.rating + ' / 5'
+            ),
+            element(
+                'p',
+                feedback.comment || 'No comment provided.'
+            ),
+            element(
+                'small',
+                feedback.createdAt
+                    ? String(feedback.createdAt).replace('T', ' ')
+                    : '',
+                'muted'
+            )
+        );
+
+        return card;
+    }
+
+    // Check whether the resident has already submitted feedback.
+    async function loadMyFeedback() {
+        const mine = $('myFeedback');
+        const notice = $('feedbackNotice');
+
+        mine.hidden = true;
+        mine.replaceChildren();
+
+        form.hidden = true;
+        submitted = false;
+
+        if (!user) {
+            notice.textContent =
+                'Log in as a resident to submit feedback.';
+            return;
+        }
+
+        if (!hasRole('RESIDENT')) {
+            notice.textContent =
+                'Only resident accounts may submit feedback.';
+            return;
+        }
+
+        try {
+            const feedback =
+                await SKApi.request(
+                    '/feedback/project/' +
+                    encodeURIComponent(id) +
+                    '/me'
+                );
+
+            if (!feedback) {
+                throw new Error(
+                    'Unable to verify your feedback status.'
+                );
+            }
+
+            submitted = true;
+
+            notice.textContent =
+                'You have already submitted feedback for this project.';
+
+            mine.appendChild(
+                feedbackCard(feedback)
+            );
+
+            mine.hidden = false;
+
+        } catch (error) {
+            if (error.status !== 404) throw error;
+
+            notice.textContent =
+                'Rate this project and optionally leave a comment.';
+
+            form.hidden = false;
+        }
+    }
+
+    // Individual comments are available only to permitted officers.
+    async function loadOfficerFeedback() {
+        const panel = $('privateFeedbackPanel');
+        const list = $('privateFeedbackList');
+
+        panel.hidden = true;
+        list.replaceChildren();
+
+        if (
+            !hasRole('CHAIRPERSON') &&
+            !hasRole('SECRETARY')
+        ) {
+            return;
+        }
+
+        const feedback =
+            await SKApi.request(
+                '/feedback/project/' +
+                encodeURIComponent(id)
+            );
+
+        if (!feedback.length) {
+            list.textContent = 'No feedback submitted yet.';
+
+        } else {
+            feedback.forEach(record => {
+                list.appendChild(
+                    feedbackCard(record)
+                );
+            });
+        }
+
+        panel.hidden = false;
+    }
+
+    async function loadRecords() {
+        ready = false;
+
+        $('projectContent').hidden = true;
+        $('privateFeedbackPanel').hidden = true;
+        $('privateFeedbackList').replaceChildren();
+        $('myFeedback').replaceChildren();
+
+        user = await SKApi.Auth.current();
+
+        roles = user
+            ? (user.roles || []).map(
+                role => role.replace(/^ROLE_/, '')
+            )
+            : [];
+
+        $('authLink').hidden = Boolean(user);
+        $('signOut').hidden = !user;
+
+        if (!id || !/^[1-9]\d*$/.test(id)) {
+            throw new Error(
+                'No valid project selected. Return to the public portal.'
+            );
+        }
+
+        const projectId = encodeURIComponent(id);
+
+        const [project, budget, expenses, summary] =
+            await Promise.all([
+                SKApi.request('/projects/' + projectId),
+                SKApi.request('/budgets/project/' + projectId),
+                SKApi.request('/expenses/project/' + projectId),
+                SKApi.request(
+                    '/feedback/project/' + projectId + '/summary'
+                )
+            ]);
+
+        renderProject(project, budget);
+        renderExpenses(expenses);
+        renderSummary(summary);
+
+        await loadMyFeedback();
+        await loadOfficerFeedback();
+
+        ready = true;
+
+        $('projectContent').hidden = false;
+    }
+
+    // Submit feedback using the Java backend.
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        if (
+            busy ||
+            !ready ||
+            submitted ||
+            !hasRole('RESIDENT')
+        ) {
+            return;
+        }
+
+        const rating = Number($('rating').value);
+        const comment = $('comment').value.trim();
+
+        if (
+            !Number.isInteger(rating) ||
+            rating < 1 ||
+            rating > 5 ||
+            comment.length > 1000
+        ) {
+            notify(
+                'Choose a rating from 1 to 5 and a valid comment.',
+                'error'
+            );
+
+            return;
+        }
+
+        run(async function () {
+            const path =
+                '/feedback/project/' +
+                encodeURIComponent(id);
+
+            try {
+                await SKApi.request(path, {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify({
+                        rating,
+                        comment
+                    })
+                });
+
+            } catch (error) {
+                if (error.status === 409) {
+                    submitted = true;
+
+                    await loadRecords();
+
+                    notify(
+                        'You have already submitted feedback for this project.',
+                        'error'
+                    );
+
+                    return;
+                }
+
+                throw error;
+            }
+
+            submitted = true;
+
+            form.reset();
+            form.hidden = true;
+
+            try {
+                await loadRecords();
+
+                notify(
+                    'Thank you! Your feedback was submitted successfully.',
+                    'success'
+                );
+
+            } catch (error) {
+                if (error.status === 401) throw error;
+
+                notify(
+                    'Feedback saved. Refresh the page to retrieve the updated records.',
+                    'error'
+                );
+            }
+        });
     });
-    var spent = expenses.reduce(function (t, e) { return t + num(e.amount); }, 0);
-    var bp = p.budget > 0 ? clamp(spent / p.budget * 100) : 0;
-    var cp = clamp(p.completion);
 
-    var byCat = {}, catOrder = [];
-    expenses.forEach(function (e) {
-      var c = String(e.category || 'Other');
-      if (!(c in byCat)) { byCat[c] = 0; catOrder.push(c); }
-      byCat[c] += num(e.amount);
+    $('refresh').addEventListener('click', function () {
+        run(async function () {
+            await loadRecords();
+
+            notify('Project records refreshed.');
+        });
     });
-    var catRows = catOrder.length ? catOrder.map(function (c) {
-      return '<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #55607A">' + esc(c) + '</span><span style="font-weight: 600">' + peso(byCat[c]) + '</span></div>';
-    }).join('') : '<span style="color: #55607A">No expenses yet.</span>';
 
-    var lastRecorder = '';
-    expenses.slice().sort(function (a, b) { return num(b.at) - num(a.at); }).some(function (e) { if (e.by) { lastRecorder = String(e.by); return true; } return false; });
+    $('signOut').addEventListener('click', function () {
+        run(async function () {
+            await SKApi.Auth.logout();
 
-    var tableRows = expenses.length ? expenses.map(function (e, i) {
-      var last = i === expenses.length - 1;
-      var td = last ? 'padding: 14px 12px' : CELL;
-      return '<tr>' +
-        '<td style="' + td + '">' + esc(fmtDate(e.date)) + '</td>' +
-        '<td style="' + td + '">' + esc(e.purpose) + '</td>' +
-        '<td style="' + td + '; text-align: right; font-weight: 600">' + peso(e.amount) + '</td>' +
-        '<td style="' + td + '"><a href="#r-' + esc(encodeURIComponent(String(e.id || i))) + '" style="font-weight: 600; text-decoration: none">View receipt</a></td>' +
-        '</tr>';
-    }).join('') : '<tr><td colspan="4" style="padding: 24px 12px; text-align: center; color: #55607A">No expenses recorded yet.</td></tr>';
+            window.location.replace('Login.html');
+        });
+    });
 
-    var cards = expenses.length ? expenses.map(function (e, i) {
-      var img = safeImg(e.receipt);
-      return '<div id="r-' + esc(encodeURIComponent(String(e.id || i))) + '" style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 8px">' +
-        (img
-          ? '<img src="' + img + '" alt="Receipt for ' + esc(e.purpose) + '" style="width: 100%; max-height: 360px; object-fit: contain; border-radius: 10px; background: #EEF2FA; border: 1px solid #E1E5EE">'
-          : (e.receipt && /^data:application\/pdf;base64,/.test(e.receipt) ? '<a href="' + esc(e.receipt) + '" target="_blank" rel="noopener" style="min-height:220px;display:flex;align-items:center;justify-content:center;border:1px dashed #AEB8D0;border-radius:10px;background:#EEF2FA">Open PDF receipt: ' + esc(e.receiptName || 'PDF') + '</a>' : '<div style="min-height: 220px; border-radius: 10px; background: #EEF2FA; border: 1px dashed #AEB8D0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #55607A; font-size: 14px">' + RECEIPT_ICON + '<span>No photo uploaded</span></div>')) +
-        '<span style="font-size: 14px"><strong>' + esc(e.purpose) + '</strong> \u00B7 ' + peso(e.amount) + ' \u00B7 ' + esc(fmtDate(e.date)) + '</span>' +
-        '</div>';
-    }).join('') : '<span style="color: #55607A">No receipts uploaded yet.</span>';
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) window.location.reload();
+    });
 
-    app.innerHTML =
-      '<div style="display: flex; flex-direction: column; gap: 12px">' +
-      '<a href="Main.html#projects" style="font-weight: 500; text-decoration: none">\u2190 All projects</a>' +
-      '<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">' +
-      '<h1 style="margin: 0; min-width: 0; font-family: \'Space Grotesk\', sans-serif; font-weight: 700; font-size: 40px; line-height: 1.1">' + esc(p.title) + '</h1>' +
-      '<span style="padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; ' + BADGE[p.status] + '">' + esc(p.status) + '</span>' +
-      '</div>' +
-      '<p style="margin: 0; color: #55607A; font-size: 17px; line-height: 1.55; max-width: 720px">' + (p.description ? esc(p.description) : 'No description provided.') + '</p>' +
-      '</div>' +
+    run(async function () {
+        await loadRecords();
 
-      '<section aria-label="Approval status" style="background:#FFFFFF;border:1px solid #E1E5EE;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px"><h2 style="margin:0;font-family:Space Grotesk,sans-serif;font-size:20px">Approval status</h2><span>Project approval: <strong>' + esc(p.projectApprovalStatus || 'Pending') + '</strong></span><span>Budget approval: <strong>' + esc(p.budgetApprovalStatus || 'Pending') + '</strong></span>' + (p.rejectionReason ? '<span style="color:#8A1C1C">Project rejection reason: ' + esc(p.rejectionReason) + '</span>' : '') + (p.budgetRejectionReason ? '<span style="color:#8A1C1C">Budget rejection reason: ' + esc(p.budgetRejectionReason) + '</span>' : '') + '</section>' +
-      '<section aria-label="Project stages" style="background: #FFFFFF; border: 1px solid #E1E5EE; border-radius: 14px; padding: 24px">' +
-      '<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 20px 0">' + stageTracker() + '</ol>' +
-      '</section>' +
+        notify('Project details loaded successfully.');
+    });
 
-      '<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">' +
-      '<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">' +
-
-      '<section id="receipts" style="background: #FFFFFF; border: 1px solid #E1E5EE; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 16px">' +
-      '<h2 style="margin: 0; font-family: \'Space Grotesk\', sans-serif; font-weight: 600; font-size: 24px">Expenses and receipts</h2>' +
-      '<table style="width: 100%; border-collapse: collapse; font-size: 15px">' +
-      '<thead><tr style="text-align: left; color: #55607A; font-size: 13px">' +
-      '<th style="padding: 10px 12px; border-bottom: 1px solid #E1E5EE; font-weight: 600">Date</th>' +
-      '<th style="padding: 10px 12px; border-bottom: 1px solid #E1E5EE; font-weight: 600">Purpose</th>' +
-      '<th style="padding: 10px 12px; border-bottom: 1px solid #E1E5EE; font-weight: 600; text-align: right">Amount</th>' +
-      '<th style="padding: 10px 12px; border-bottom: 1px solid #E1E5EE; font-weight: 600">Receipt</th>' +
-      '</tr></thead><tbody>' + tableRows + '</tbody>' +
-      '</table>' +
-      '</section>' +
-
-      '<section id="receipt" style="background: #FFFFFF; border: 1px solid #E1E5EE; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 16px">' +
-      '<h2 style="margin: 0; font-family: \'Space Grotesk\', sans-serif; font-weight: 600; font-size: 24px">Receipt preview</h2>' +
-      '<div style="display: flex; flex-wrap: wrap; gap: 16px">' + cards + '</div>' +
-      '</section>' +
-
-      '<section style="background: #FFFFFF; border: 1px solid #E1E5EE; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 20px">' +
-      '<h2 style="margin: 0; font-family: \'Space Grotesk\', sans-serif; font-weight: 600; font-size: 24px">Comments and feedback</h2>' +
-      '<span style="color: #55607A">No comments yet.</span>' +
-      '<form style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #E1E5EE; padding-top: 20px">' +
-      '<label for="cmt" style="font-weight: 600; font-size: 15px">Add a comment or ask about something unclear</label>' +
-      '<textarea id="cmt" rows="3" placeholder="Write your comment here" style="width: 100%; padding: 12px 14px; border: 1.5px solid #C7CEDD; border-radius: 10px; font-family: inherit; font-size: 15px; resize: vertical"></textarea>' +
-      '<button type="button" class="btn-p" style="align-self: flex-start; min-height: 44px; padding: 0 24px; border: 0; border-radius: 10px; background: #12306B; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Post comment</button>' +
-      '</form>' +
-      '</section>' +
-      '</div>' +
-
-      '<aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 24px">' +
-      '<section style="background: #FFFFFF; border: 1px solid #E1E5EE; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 16px">' +
-      '<h2 style="margin: 0; font-family: \'Space Grotesk\', sans-serif; font-weight: 600; font-size: 20px">Budget summary</h2>' +
-      '<div style="display: flex; flex-direction: column; gap: 4px">' +
-      '<span style="font-size: 14px; color: #55607A">' + (p.budgetApprovalStatus === 'Approved' ? 'Approved budget' : 'Proposed budget · awaiting Chairperson approval') + '</span>' +
-      '<span style="font-family: \'Space Grotesk\', sans-serif; font-weight: 700; font-size: 32px">' + peso(p.budget) + '</span>' +
-      '</div>' +
-      (p.budgetApprovalStatus === 'Approved' ? '<div style="display: flex; flex-direction: column; gap: 8px">' + bar(bp, 12, '#2457C5') +
-        '<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 14px">' +
-        '<span><strong>' + peso(spent) + '</strong> spent (' + Math.round(bp) + '%)</span>' +
-        '<span><strong>' + peso(p.budget - spent) + '</strong> remaining</span>' +
-        '</div></div>' : '<span style="font-size:14px;color:#55607A">Budget utilization and remaining funds will be shown after budget approval.</span>') +
-      '<div style="display: flex; flex-direction: column; gap: 8px">' +
-      '<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span style="color: #55607A">Project progress</span><span style="font-weight: 600">' + Math.round(cp) + '%</span></div>' +
-      bar(cp, 12, '#12306B') +
-      '</div>' +
-      (p.budgetApprovalStatus === 'Approved' ? '<div style="border-top: 1px solid #E1E5EE; padding-top: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 14px">' +
-        '<span style="font-weight: 600">Spent by category</span>' + catRows +
-        '</div>' : '') +
-      '</section>' +
-
-      '<section style="background: #FFFFFF; border: 1px solid #E1E5EE; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px">' +
-      '<h2 style="margin: 0; font-family: \'Space Grotesk\', sans-serif; font-weight: 600; font-size: 20px">Accountable officers</h2>' +
-      '<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #55607A">Project added by</span><span style="font-weight: 600">' + esc(p.createdBy || '\u2014') + '</span></div>' +
-      '<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #55607A">Budget last recorded by</span><span style="font-weight: 600">' + esc(lastRecorder || '\u2014') + '</span></div>' +
-      '<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #55607A">Progress last updated by</span><span style="font-weight: 600">' + esc(p.progressBy || '\u2014') + '</span></div>' +
-      '</section>' +
-      '</aside>' +
-      '</div>';
-
-    scrollToHash();
-  }
-
-  function scrollToHash() {
-    var h = window.location.hash;
-    if (!h || h.length < 2) return;
-    var el = document.getElementById(h.slice(1));
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  if (!p) notFound(); else render();
-  window.addEventListener('hashchange', scrollToHash);
 })();
