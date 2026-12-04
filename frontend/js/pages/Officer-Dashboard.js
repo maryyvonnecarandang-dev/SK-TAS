@@ -181,6 +181,32 @@
     function renderAccount() {
         const roleName = ROLE_NAMES[currentRole];
 
+        const oldOfficerLink = $('officerManagementNav');
+
+        if (oldOfficerLink) {
+            oldOfficerLink.remove();
+        }
+
+        if (hasRole('CHAIRPERSON')) {
+            const link = document.createElement('a');
+
+            link.id = 'officerManagementNav';
+            link.href = 'Officer-Management.html';
+            link.textContent = 'Manage officers';
+
+            const projectLink = $('projectManagementNav');
+
+            if (projectLink) {
+                projectLink.insertAdjacentElement(
+                    'afterend',
+                    link
+                );
+            } else {
+                $('officerNav').appendChild(link);
+            }
+        }
+
+
         const oldSuggestionLink = $('suggestionReviewNav');
 
         if (oldSuggestionLink) {

@@ -28,6 +28,14 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
 
+                // Chairperson officer management interface
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/Officer-Management.html",
+                    "/js/pages/Officer-Management.js"
+                ).hasRole("CHAIRPERSON")
+
+
                 // Public community and project detail interfaces
                 .requestMatchers(
                     HttpMethod.GET,
