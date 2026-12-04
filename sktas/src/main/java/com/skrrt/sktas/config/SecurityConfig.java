@@ -31,6 +31,18 @@ public SecurityFilterChain securityFilterChain(
                         DispatcherType.ERROR
                 ).permitAll()
 
+                // Allow internal error handling
+                .dispatcherTypeMatchers(
+                DispatcherType.ERROR
+                ).permitAll()
+
+                // Allow frontend stylesheets and API connection layer
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/css/**",
+                        "/js/core/sk-api.js"
+                ).permitAll()
+
                 // Public transparency endpoints
                 .requestMatchers(
                         HttpMethod.GET,
