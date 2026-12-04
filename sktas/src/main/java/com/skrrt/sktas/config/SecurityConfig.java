@@ -28,6 +28,18 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
 
+                // Financial report interface permissions
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/Generate-Report.html",
+                    "/js/pages/Generate-Report.js"
+                ).hasAnyRole(
+                    "CHAIRPERSON",
+                    "TREASURER",
+                    "SECRETARY"
+                )
+
+
                 // Chairperson officer management interface
                 .requestMatchers(
                     HttpMethod.GET,

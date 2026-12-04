@@ -181,6 +181,36 @@
     function renderAccount() {
         const roleName = ROLE_NAMES[currentRole];
 
+        // Financial report navigation
+        {
+            const nav = $('officerNav');
+
+            nav.querySelectorAll('a').forEach(link => {
+                if (
+                    link.id === 'financialReportNav' ||
+                    (link.getAttribute('href') || '')
+                        .includes('Generate-Report.html')
+                ) {
+                    link.remove();
+                }
+            });
+
+            if (
+                hasRole('CHAIRPERSON') ||
+                hasRole('TREASURER') ||
+                hasRole('SECRETARY')
+            ) {
+                const reportLink = document.createElement('a');
+
+                reportLink.id = 'financialReportNav';
+                reportLink.href = 'Generate-Report.html';
+                reportLink.textContent = 'Financial reports';
+
+                nav.appendChild(reportLink);
+            }
+        }
+
+
         const oldOfficerLink = $('officerManagementNav');
 
         if (oldOfficerLink) {

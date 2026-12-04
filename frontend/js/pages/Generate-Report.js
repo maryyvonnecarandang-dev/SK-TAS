@@ -1,32 +1,320 @@
-SK.Guard.requireOfficer();
-
 (function () {
-    var $ = function (id) { return document.getElementById(id); };
-    function readProjects() { return SK.ProjectWorkflow.list(); }
-    function esc(s) { return SK.esc(s); }
-    function peso(n) { return '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-    function iso(e) { if (e.date && /^\d{4}-\d{2}-\d{2}$/.test(e.date)) return e.date; if (e.at) return new Date(Number(e.at)).toISOString().slice(0, 10); return ''; }
-    var user = SK.Auth.current(); if (user) $('whoami').textContent = user.role + ' ' + user.name.replace(new RegExp('^' + user.role + '\\s*', 'i'), '');
-    var navToggle = document.getElementById('navToggle'), scrim = document.getElementById('scrim'); function closeNav() { document.body.classList.remove('nav-open'); navToggle.setAttribute('aria-expanded', 'false'); } navToggle.addEventListener('click', function () { var opened = document.body.classList.toggle('nav-open'); navToggle.setAttribute('aria-expanded', opened); }); scrim.addEventListener('click', closeNav); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNav(); });
-    $('signOut').addEventListener('click', function () { SK.Auth.logout(); location.replace('Login.html'); });
-    var projects = readProjects().filter(function (p) { return SK.ProjectWorkflow.financialEligible(p); }), all = [];
-    projects.forEach(function (p) { (Array.isArray(p.expenses) ? p.expenses : []).forEach(function (e) { if (e && typeof e === 'object') all.push({ project: p, expense: e, date: iso(e) }); }); });
-    all.sort(function (a, b) { return b.date.localeCompare(a.date); });
-    projects.forEach(function (p) { var o = document.createElement('option'); o.value = p.id; o.textContent = p.title || 'Untitled project'; $('projectFilter').appendChild(o); });
-    var categories = {}; all.forEach(function (r) { var c = r.expense.category || 'Unspecified'; categories[c] = true; });
-    Object.keys(categories).sort().forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; $('categoryFilter').appendChild(o); });
-    function render() {
-        var from = $('fromDate').value, to = $('toDate').value, pid = $('projectFilter').value, cat = $('categoryFilter').value;
-        var rows = all.filter(function (r) { return (!from || r.date >= from) && (!to || r.date <= to) && (!pid || String(r.project.id) === pid) && (!cat || (r.expense.category || 'Unspecified') === cat); });
-        var total = rows.reduce(function (t, r) { return t + (Number(r.expense.amount) || 0); }, 0), pset = {};
-        rows.forEach(function (r) { pset[r.project.id] = true; });
-        $('totalAmount').textContent = peso(total); $('transactionCount').textContent = rows.length; $('projectCount').textContent = Object.keys(pset).length;
-        $('reportRows').innerHTML = rows.map(function (r) { return '<tr><td>' + esc(r.date || '—') + '</td><td>' + esc(r.project.title || 'Untitled project') + '</td><td>' + esc(r.expense.purpose || r.expense.description || '—') + '</td><td>' + esc(r.expense.category || 'Unspecified') + '</td><td class="amount">' + peso(r.expense.amount) + '</td></tr>'; }).join('');
-        $('emptyState').hidden = rows.length > 0;
-        $('rangeLabel').textContent = (from || to) ? 'Date range: ' + (from || 'Any date') + ' to ' + (to || 'Any date') : 'All recorded expenses';
+    'use strict';
+
+    const $ = id => document.getElementById(id);
+
+    const allowedRoles = [
+        'CHAIRPERSON',
+        'TREASURER',
+        'SECRETARY'
+    ];
+
+    let busy = false;
+    let authorized = false;
+    let ready = false;
+    let account = null;
+    let roles = [];
+
+    function peso(value) {
+        return new Intl.NumberFormat('en-PH', {
+            style: 'currency',
+            currency: 'PHP'
+        }).format(Number(value));
     }
-    $('apply').addEventListener('click', render);
-    $('reset').addEventListener('click', function () { $('fromDate').value = ''; $('toDate').value = ''; $('projectFilter').value = ''; $('categoryFilter').value = ''; render(); });
-    $('print').addEventListener('click', function () { window.print(); });
-    render();
+
+    function percent(value) {
+        return Number(value).toFixed(2) + '%';
+    }
+
+    function notify(message, type = '') {
+        $('pageMessage').textContent = message;
+        $('pageMessage').className = 'message ' + type;
+    }
+
+    function syncControls() {
+        $('projectSelect').disabled = !authorized || busy;
+        $('generateButton').disabled = !authorized || busy;
+        $('printButton').disabled = !authorized || busy || !ready;
+    }
+
+    function addRow(parent, values) {
+        const row = document.createElement('tr');
+
+        values.forEach(value => {
+            const cell = document.createElement('td');
+
+            cell.textContent = value ?? '';
+
+            row.appendChild(cell);
+        });
+
+        parent.appendChild(row);
+    }
+
+    function emptyRow(parent, columns, message) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+
+        cell.colSpan = columns;
+        cell.textContent = message;
+
+        row.appendChild(cell);
+        parent.appendChild(row);
+    }
+
+    async function verifyAccount() {
+        account = await SKApi.Auth.current();
+
+        if (!account) {
+            window.location.replace('Login.html');
+            return false;
+        }
+
+        roles = (account.roles || []).map(
+            role => role.replace(/^ROLE_/, '')
+        );
+
+        authorized = roles.some(
+            role => allowedRoles.includes(role)
+        );
+
+        if (!authorized) {
+            $('reportControls').hidden = true;
+            $('reportContent').hidden = true;
+
+            notify(
+                'Your account cannot generate financial reports.',
+                'error'
+            );
+
+            return false;
+        }
+
+        return true;
+    }
+
+    function updateProjectOptions(projects, selected) {
+        const select = $('projectSelect');
+
+        select.replaceChildren();
+
+        const all = document.createElement('option');
+        all.value = 'all';
+        all.textContent = 'All projects';
+
+        select.appendChild(all);
+
+        projects.forEach(project => {
+            const option = document.createElement('option');
+
+            option.value = String(project.projectId);
+            option.textContent = project.projectName;
+
+            select.appendChild(option);
+        });
+
+        select.value = projects.some(
+            project => String(project.projectId) === selected
+        ) ? selected : 'all';
+    }
+
+    function renderReport(projects, budgets, expenses, summary) {
+        $('totalBudget').textContent =
+            peso(summary.totalAllocatedBudget ?? summary.allocatedBudget);
+
+        $('totalSpent').textContent =
+            peso(summary.totalExpenses);
+
+        $('remainingFunds').textContent =
+            peso(summary.remainingBudget);
+
+        $('utilization').textContent =
+            percent(summary.utilizationPercentage);
+
+        $('generatedAt').textContent =
+            'Generated: ' + new Date().toLocaleString('en-PH');
+
+        $('generatedBy').textContent =
+            'Generated by: ' + account.email +
+            ' (' + roles.join(', ') + ')';
+
+        const names = new Map(
+            projects.map(project => [
+                String(project.projectId),
+                project.projectName
+            ])
+        );
+
+        const projectRows = $('projectRows');
+        projectRows.replaceChildren();
+
+        projects.forEach((project, index) => {
+            const budget = budgets[index];
+
+            addRow(projectRows, [
+                project.projectName,
+                project.status,
+                peso(budget.allocatedBudget),
+                peso(budget.totalExpenses),
+                peso(budget.remainingBudget),
+                percent(budget.utilizationPercentage)
+            ]);
+        });
+
+        if (!projects.length) {
+            emptyRow(projectRows, 6, 'No projects recorded.');
+        }
+
+        const expenseRows = $('expenseRows');
+        expenseRows.replaceChildren();
+
+        const sorted = [...expenses].sort((a, b) =>
+            String(b.expenseDate).localeCompare(
+                String(a.expenseDate)
+            ) || Number(b.expenseId) - Number(a.expenseId)
+        );
+
+        let totalCents = 0;
+
+        sorted.forEach(expense => {
+            totalCents += Math.round(
+                Number(expense.amount) * 100
+            );
+
+            addRow(expenseRows, [
+                expense.expenseId,
+                expense.expenseDate,
+                names.get(String(expense.projectId)) || 'SK Project',
+                expense.expenseName,
+                expense.description || '',
+                peso(expense.amount)
+            ]);
+        });
+
+        if (!sorted.length) {
+            emptyRow(expenseRows, 6, 'No expenditures recorded.');
+        }
+
+        $('expenseCount').textContent =
+            sorted.length + ' recorded expenditure(s)';
+
+        $('expenseTotal').textContent =
+            'Total listed expenditures: ' +
+            peso(totalCents / 100);
+    }
+
+    async function generate() {
+        if (busy) return;
+
+        busy = true;
+        ready = false;
+
+        $('reportContent').hidden = true;
+        syncControls();
+
+        notify('Retrieving financial records...');
+
+        try {
+            if (!await verifyAccount()) return;
+
+            const selected = $('projectSelect').value;
+
+            const allProjects = await SKApi.request('/projects');
+
+            updateProjectOptions(allProjects, selected);
+
+            const projectId = $('projectSelect').value;
+            const all = projectId === 'all';
+
+            const projects = all
+                ? allProjects
+                : allProjects.filter(
+                    project => String(project.projectId) === projectId
+                );
+
+            const [summary, expenses, budgets] =
+                await Promise.all([
+                    SKApi.request(
+                        all
+                            ? '/budgets/summary'
+                            : '/budgets/project/' +
+                              encodeURIComponent(projectId)
+                    ),
+
+                    SKApi.request(
+                        all
+                            ? '/expenses'
+                            : '/expenses/project/' +
+                              encodeURIComponent(projectId)
+                    ),
+
+                    Promise.all(projects.map(project =>
+                        SKApi.request(
+                            '/budgets/project/' +
+                            encodeURIComponent(project.projectId)
+                        )
+                    ))
+                ]);
+
+            $('reportTitle').textContent = all
+                ? 'Overall financial report'
+                : projects[0].projectName;
+
+            renderReport(projects, budgets, expenses, summary);
+
+            $('reportControls').hidden = false;
+            $('reportContent').hidden = false;
+
+            ready = true;
+
+            notify('Financial report generated successfully.');
+
+        } catch (error) {
+            if (error.status === 401) {
+                window.location.replace('Login.html');
+
+            } else if (error.status === 403) {
+                authorized = false;
+                $('reportControls').hidden = true;
+
+                notify('Report access denied.', 'error');
+
+            } else {
+                notify(
+                    error.message ||
+                    'Unable to generate report. Please retry.',
+                    'error'
+                );
+
+                if (authorized) {
+                    $('reportControls').hidden = false;
+                }
+            }
+
+        } finally {
+            busy = false;
+            syncControls();
+        }
+    }
+
+    $('generateButton').addEventListener('click', generate);
+    $('projectSelect').addEventListener('change', generate);
+
+    $('printButton').addEventListener('click', async function () {
+        if (!ready || busy || !authorized) return;
+
+        // Refresh account permissions and report data before printing.
+        await generate();
+
+        if (ready && authorized) {
+            window.print();
+        }
+    });
+
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) window.location.reload();
+    });
+
+    generate();
+
 })();
