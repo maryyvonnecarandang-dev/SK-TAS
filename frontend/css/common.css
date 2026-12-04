@@ -32,3 +32,10 @@ button, input, select, textarea {
 img, svg {
     max-width: 100%;
 }
+/* SK-TAS logo (replaces the old "SK" box) */
+.brand-logo {
+    display: block;
+    flex: none;
+    height: 44px;
+    width: auto;
+}

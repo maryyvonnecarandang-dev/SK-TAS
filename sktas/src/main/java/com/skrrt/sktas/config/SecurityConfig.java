@@ -66,9 +66,11 @@ public class SecurityConfig {
                 // Public frontend pages and resources
                 .requestMatchers(
                     HttpMethod.GET,
+                    "/",
                     "/Login.html",
                     "/Register.html",
                     "/Main.html",
+                    "/img/logo.png",
                     "/css/**",
                     "/js/core/sk-api.js",
                     "/js/pages/Login.js",
