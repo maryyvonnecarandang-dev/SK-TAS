@@ -66,6 +66,7 @@ public class SecurityConfig {
                 // Public frontend pages and resources
                 .requestMatchers(
                     HttpMethod.GET,
+                    "/",
                     "/Login.html",
                     "/Register.html",
                     "/Main.html",
