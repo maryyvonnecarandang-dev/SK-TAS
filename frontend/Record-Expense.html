@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <title>Record Expense | SK-TAS</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet" />
+    <link href="css/Record-Expense.css" rel="stylesheet" />
+    <link href="css/Officer-Sidebar.css" rel="stylesheet" />
+    <script src="js/core/sk-core.js"></script>
+    <script src="js/core/SKModels.js"></script>
+    <script src="js/pages/Record-Expense.js" defer></script>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/Record-Expense-Page.css">
+</head>
+
+<body>
+    <div class="topbar">
+        <button aria-controls="sidebar" aria-expanded="false" aria-label="Open menu" id="navToggle" type="button">☰</button>
+        <span class="inline-style-1">SK-TAS</span>
+    </div>
+
+    <div class="scrim" id="scrim"></div>
+    
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="Main.html"><span class="brand-mark">SK</span><span>SK-TAS</span></a>
+
+        <nav aria-label="Officer navigation">
+            <a href="Officer-Dashboard.html#dashboard">Dashboard</a>
+            <a href="Officer-Dashboard.html#projects">Projects</a>
+            <a class="active" href="Record-Expense.html">Record expense</a>
+            <a class="" href="Generate-Report.html">Generate report</a>
+            <a href="Officer-Dashboard.html#budget">Budget overview</a>
+            <a href="Officer-Dashboard.html#receipts">Receipts</a>
+            <a href="Officer-Dashboard.html#suggestions">Suggestions</a>
+            <a href="Officer-Dashboard.html#activity" id="activityNav">Recent Activity</a>
+        </nav>
+
+        <div class="account">
+            <small>Signed in as</small>
+            <strong id="whoami">Officer</strong>
+            <button id="signOut" type="button">Sign out</button>
+        </div>
+    </aside>
+
+    <header class="mobile-head"><a href="Officer-Dashboard.html">SK-TAS</a></header>
+
+    <main class="content">
+        <div class="page-heading">
+            <div>
+                <p class="eyebrow">OFFICER WORKSPACE</p>
+                <h1>Record an expense</h1>
+                <p>Save a project expense to the SK-TAS records.</p>
+            </div><a class="secondary-link" href="Generate-Report.html">View reports →</a>
+        </div>
+
+        <section class="panel">
+            <form id="expenseForm">
+                <div class="field">
+                    <label for="project">Project</label>
+                    <select id="project" required=""><option value="">Choose a project</option></select>
+                    <small class="hint" id="projectHint"></small>
+                </div>
+                
+                <div class="field">
+                    <label for="description">Expense description</label>
+                    <input id="description" maxlength="120" placeholder="e.g. Sports equipment purchase" required="" />
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="amount">Amount (₱)</label>
+                        <input id="amount" min="0.01" placeholder="0.00" required="" step="0.01" type="number" />
+                    </div>
+
+                    <div class="field">
+                        <label for="date">Date of expense</label>
+                        <input id="date" required="" type="date" />
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="category">Expense category</label>
+
+                    <select id="category" required="">
+                        <option value="">Choose category</option>
+                        <option>Education</option>
+                        <option>Sports</option>
+                        <option>Health</option>
+                        <option>Environment</option>
+                        <option>Livelihood</option>
+                        <option>Supplies</option>
+                        <option>Transportation</option>
+                        <option>Food</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="receiptFile">Add Receipt (required)</label>
+                    <input id="receiptFile" type="file" accept="image/jpeg,image/png,application/pdf" required>
+                    <small class="hint">JPG, JPEG, PNG, or PDF · up to 1.5 MB</small>
+                    <div id="receiptPreview" class="receipt-preview"></div>
+                </div>
+
+                <div class="field">
+                    <label for="notes">Additional notes <span>(optional)</span></label>
+                    <textarea id="notes" maxlength="500" placeholder="Add relevant details or reference information" rows="4"></textarea>
+                </div>
+                
+                <div aria-live="polite" class="message" id="formMessage" role="status"></div>
+
+                <div class="actions">
+                    <button class="primary" type="submit">Save expense</button>
+                    <a class="secondary-link" href="Officer-Dashboard.html">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+
+</html>

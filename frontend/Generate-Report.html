@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <title>Generate Report | SK-TAS</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet" />
+    <link href="css/Generate-Report.css" rel="stylesheet" />
+    <link href="css/Officer-Sidebar.css" rel="stylesheet" />
+    <script src="js/core/sk-core.js"></script>
+    <script src="js/core/SKModels.js"></script>
+    <script src="js/pages/Generate-Report.js" defer></script>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/Generate-Report-Page.css">
+</head>
+
+<body>
+    <div class="topbar">
+        <button aria-controls="sidebar" aria-expanded="false" aria-label="Open menu" id="navToggle" type="button">☰</button>
+        <span class="inline-style-1">SK-TAS</span>
+    </div>
+    
+    <div class="scrim" id="scrim"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="Main.html"><span class="brand-mark">SK</span>
+            <span>SK-TAS</span>
+        </a>
+
+        <nav aria-label="Officer navigation">
+            <a href="Officer-Dashboard.html#dashboard">Dashboard</a>
+            <a href="Officer-Dashboard.html#projects">Projects</a>
+            <a class="" href="Record-Expense.html">Record expense</a>
+            <a class="active" href="Generate-Report.html">Generate report</a>
+            <a href="Officer-Dashboard.html#budget">Budget overview</a>
+            <a href="Officer-Dashboard.html#receipts">Receipts</a>
+            <a href="Officer-Dashboard.html#suggestions">Suggestions</a><a href="Officer-Dashboard.html#activity" id="activityNav">Recent Activity</a>
+        </nav>
+
+        <div class="account">
+            <small>Signed in as</small>
+            <strong id="whoami">Officer</strong>
+            <button id="signOut" type="button">Sign out</button>
+        </div>
+    </aside>
+
+    <header class="mobile-head"><a href="Officer-Dashboard.html">SK-TAS</a></header>
+
+    <main class="content">
+        <div class="page-heading">
+            <div>
+                <p class="eyebrow">OFFICER WORKSPACE</p>
+                <h1>Generate report</h1>
+                <p>Review expense records using project, category, and date filters.</p>
+            </div>
+
+            <a class="secondary-link" href="Record-Expense.html">+ Record expense</a>
+        </div>
+
+        <section class="panel filters">
+            <div class="field">
+                <label for="fromDate">From</label>
+                <input id="fromDate" type="date" />
+            </div>
+
+            <div class="field">
+                <label for="toDate">To</label>
+                <input id="toDate" type="date" />
+            </div>
+            
+            <div class="field">
+                <label for="projectFilter">Project</label>
+                <select id="projectFilter"><option value="">All projects</option></select>
+            </div>
+           
+            <div class="field">
+                <label for="categoryFilter">Category</label>
+                <select id="categoryFilter"><option value="">All categories</option></select>
+            </div>
+            
+            <div class="filter-actions">
+                <button class="primary" id="apply" type="button">Apply filters</button>
+                <button class="secondary" id="reset" type="button">Reset</button>
+            </div>
+        </section>
+
+        <section class="summary-grid">
+            <article class="summary"><span>Total expenses</span><strong id="totalAmount">₱0.00</strong></article>
+            <article class="summary"><span>Transactions</span><strong id="transactionCount">0</strong></article>
+            <article class="summary"><span>Projects included</span><strong id="projectCount">0</strong></article>
+        </section>
+
+        <section class="panel">
+            <div class="table-heading">
+                <div>
+                    <h2>Expense details</h2>
+                    <p id="rangeLabel">All recorded expenses</p>
+                </div>
+                
+                <button class="primary print-button" id="print" type="button">Print / Save as PDF</button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Project</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="reportRows"></tbody>
+                </table>
+            </div>
+
+            <p class="empty" hidden="" id="emptyState">No expenses match the selected filters.</p>
+        </section>
+    </main>
+</body>
+
+</html>

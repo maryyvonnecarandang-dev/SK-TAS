@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <title>Officer-Dashboard</title>
+    <script src="js/core/sk-core.js"></script>
+    <script src="js/core/SKModels.js"></script>
+    <script src="js/pages/Officer-Dashboard.js" defer></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet" />
+    <link href="css/Officer-Sidebar.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/Officer-Dashboard-Page.css">
+    <link rel="stylesheet" href="css/Recent-Activity.css">
+</head>
+
+<body>
+    <div class="inline-style-1">
+        <!-- Shared responsive officer sidebar -->
+        <div class="topbar">
+            <button aria-controls="sidebar" aria-expanded="false" aria-label="Open menu" id="navToggle" type="button">☰</button>
+            <span class="inline-style-2">SK-TAS</span>
+        </div>
+        
+        <div class="scrim" id="scrim"></div>
+
+        <aside class="sidebar side" id="sidebar">
+            <a class="brand" href="Main.html">
+                <span class="brand-mark">SK</span>
+                <span>SK-TAS</span>
+            </a>
+
+            <nav aria-label="Officer navigation" id="officerNav">
+                <a data-route="dashboard" href="Officer-Dashboard.html#dashboard">Dashboard</a>
+                <a data-route="projects" href="Officer-Dashboard.html#projects">Projects</a>
+                <a href="Record-Expense.html">Record expense</a>
+                <a href="Generate-Report.html">Generate report</a>
+                <a data-route="budget" href="Officer-Dashboard.html#budget">Budget overview</a>
+                <a data-route="receipts" href="Officer-Dashboard.html#receipts">Receipts</a>
+                <a data-route="suggestions" href="Officer-Dashboard.html#suggestions">Suggestions</a>
+                <a data-route="activity" href="Officer-Dashboard.html#activity" id="activityNav">Recent Activity</a>
+            </nav>
+
+            <div class="account"><small>Signed in as</small><strong id="whoami">Officer</strong><button class="linkbtn" id="signOut" type="button">Sign out</button></div>
+        </aside>
+
+        <!-- Content -->
+        <main class="content" id="main">
+            <div class="inline-style-3" id="view-dashboard">
+                <div class="inline-style-4">
+                    <div class="inline-style-5">
+                        <h1 class="hdr-h1 inline-style-6">Budget analytics</h1>
+                        <span class="inline-style-7">Barangay [NAME] · SK Term [YEAR–YEAR]</span>
+                    </div>
+
+                    <div class="inline-style-8">
+                        <button class="inline-style-9" id="addProjectOpen" type="button">Add project</button>
+                        <a class="btn-p inline-style-10" href="Record-Expense.html">Record expense</a>
+                        <a class="inline-style-11" href="Generate-Report.html">Generate report</a>
+                    </div>
+                </div>
+
+                <!-- Role-based actions + pending -->
+                <div class="inline-style-12" id="profiles">
+                    <section class="inline-style-13">
+                        <h2 class="inline-style-14">Project review</h2>
+
+                        <div class="inline-style-15" id="pendingSummary">
+                            <div class="inline-style-16"><strong class="inline-style-17" id="pendingCount">0</strong>
+                                <span class="inline-style-18">Projects awaiting review</span>
+                            </div>
+                            
+                            <a class="inline-style-19" href="#projects">Review projects →</a>
+                        </div>
+                    </section>
+
+                    <section class="inline-style-20">
+                        <h2 class="inline-style-21">What each role can do</h2>
+
+                        <div class="inline-style-22">
+                            <div class="inline-style-23">
+                                <span class="inline-style-24">Treasurer</span>
+                                <span class="inline-style-25">Record budget and expense transactions</span>
+                            </div>
+
+                            <div class="inline-style-26">
+                                <span class="inline-style-27">Chairperson</span>
+                                <span class="inline-style-28">Approve and publish projects</span>
+                            </div>
+
+                            <div class="inline-style-29">
+                                <span class="inline-style-30">Committee Head</span>
+                                <span class="inline-style-31">Update project progress</span>
+                            </div>
+                            
+                            <div class="inline-style-32">
+                                <span class="inline-style-33">Administrator</span>
+                                <span class="inline-style-34">Manage accounts, roles, and terms</span>
+                            </div>
+                            
+                            <div class="inline-style-35">
+                                <span class="inline-style-36">Youth / Resident</span>
+                                <span class="inline-style-37">View, vote, suggest, and comment</span>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <section class="inline-style-38">
+                    <article class="inline-style-39" id="budget">
+                        <h2 class="inline-style-40">Budget by category</h2>
+                        <a href="Officer-Dashboard.html#receipts" style="font-weight:600">View receipts →</a>
+                        <p class="inline-style-41">Category budget and spending will appear when records exist.</p>
+
+                        <div class="inline-style-42" id="categoryBars">
+                            <span class="inline-style-43">No category data yet</span>
+                        </div>
+                    </article>
+
+                    <article class="inline-style-44">
+                        <h2 class="inline-style-45">Monthly expenditures</h2>
+
+                        <div class="inline-style-46" id="monthlyBars">
+                            <span>No recorded expenses yet</span>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Recent Activity -->
+                <section class="ra" id="activity" aria-labelledby="raTitle">
+                    <div class="ra-head">
+                        <div>
+                            <h2 id="raTitle">Recent Activity</h2>
+                            <p>A live feed of what officers and registered youth and residents have done in SK-TAS. Project, expense, and budget totals come from the saved records, not from this feed.</p>
+                        </div>
+
+                        <button class="ra-refresh" id="activityRefresh" type="button">Refresh</button>
+                    </div>
+
+                    <div class="ra-stats" id="activityStats" aria-live="polite"></div>
+
+                    <div class="ra-tools">
+                        <input id="activitySearch" type="search" placeholder="Search by person, action, or record" aria-label="Search recent activity">
+                        <div class="ra-chips" id="activityChips" role="group" aria-label="Filter by record type"></div>
+                    </div>
+
+                    <div class="ra-feed" id="activityFeed">
+                        <div class="ra-empty">No recent activity yet.</div>
+                    </div>
+
+                    <button class="ra-more" id="activityMore" type="button" hidden>Show more</button>
+                </section>
+            </div>
+
+            <!-- /view-dashboard -->
+            <section class="inline-style-57" hidden="" id="addProjectPanel">
+                <div class="inline-style-58">
+                    <h2 class="inline-style-59">Add project</h2><button aria-label="Close form" class="inline-style-60" id="addProjectClose" type="button">×</button>
+                </div>
+
+                <form class="inline-style-61" id="addProjectForm">
+                    <label class="inline-style-62">Project title<input class="inline-style-63" maxlength="80" name="title" required="" /></label>
+
+                    <label class="inline-style-64">Category
+                        <select class="inline-style-65" name="category">
+                            <option>Education</option>
+                            <option>Sports</option>
+                            <option>Health</option>
+                            <option>Environment</option>
+                            <option>Livelihood</option>
+                            <option>Other</option>
+                        </select>
+                    </label>
+                    
+                    <label class="inline-style-66">Proposed budget (₱)<input class="inline-style-67" min="0" name="budget" required="" step="0.01" type="number" /></label>
+                    <label class="inline-style-68">Description<textarea class="inline-style-69" maxlength="500" name="description" required="" rows="4"></textarea></label>
+                    <div class="inline-style-70" id="addProjectMessage" role="status"></div>
+
+                    <div class="inline-style-71">
+                        <button class="inline-style-72" type="submit">Save project</button>
+                        <button class="inline-style-73" id="addProjectCancel" type="button">Cancel</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Projects and approval status -->
+            <div class="inline-style-74" hidden="" id="view-projects">
+                <div class="inline-style-75">
+                    <h1 class="hdr-h1 inline-style-76">View Projects</h1>
+                    <span class="inline-style-77">View saved project details, approval decisions, current stage, and progress.</span>
+                </div>
+
+                <div class="inline-style-78" id="projectStatusTabs">
+                    <button class="status-tab active" data-status="All" type="button">All projects</button>
+                    <button class="status-tab" data-status="PendingProject" type="button">Pending Project Approval</button>
+                    <button class="status-tab" data-status="PendingBudget" type="button">Pending Budget Approval</button>
+                    <button class="status-tab" data-status="Approved" type="button">Approved</button>
+                    <button class="status-tab" data-status="Rejected" type="button">Rejected</button>
+                </div>
+
+                <div class="inline-style-79" id="projectsBody"></div>
+            </div>
+
+            <!-- Receipts -->
+            <div class="inline-style-80" hidden="" id="view-receipts">
+                <div class="inline-style-81">
+                    <h1 class="hdr-h1 inline-style-82">Receipts</h1>
+                    <span class="inline-style-83">Every expense with an uploaded receipt, newest first.</span>
+                </div>
+
+                <div class="inline-style-84" id="receiptsBody"></div>
+            </div>
+
+            <!-- Suggestions -->
+            <div class="inline-style-85" hidden="" id="view-suggestions">
+                <div class="inline-style-86">
+                    <h1 class="hdr-h1 inline-style-87">Community suggestions</h1>
+                    <span class="inline-style-88">Ideas from youth and residents, ranked by votes. Use these to decide what to fund next.</span>
+                </div>
+
+                <div class="inline-style-89" id="suggestionsBody"></div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

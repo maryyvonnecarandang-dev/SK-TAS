@@ -1,0 +1,383 @@
+body {
+    margin: 0;
+    background: #F6F7FA
+}
+
+a {
+    color: #2457C5
+}
+
+html {
+    scroll-padding-top: calc(var(--hdr-h, 84px) + 12px)
+}
+
+.vote-btn:hover {
+    background: #EEF2FA
+}
+
+.vote-btn[aria-pressed="true"] {
+    background: #12306B;
+    color: #FFFFFF
+}
+
+.vote-btn[aria-pressed="true"]:hover {
+    background: #0C2150
+}
+
+.err {
+    color: #B3261E;
+    font-size: 13px;
+    min-height: 0
+}
+
+.bad {
+    border-color: #B3261E !important
+}
+
+.navlink {
+    color: #1A2238;
+    text-decoration: none;
+    font-weight: 500
+}
+
+.navlink:hover {
+    color: #2457C5
+}
+
+.btn-p:hover {
+    background: #0C2150
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: 3px solid #9DB8F0;
+    outline-offset: 1px
+}
+
+*, *::before, *::after {
+    box-sizing: border-box
+}
+
+html, body {
+    margin: 0;
+    max-width: 100%
+}
+
+img, svg {
+    max-width: 100%
+}
+
+h1, h2, h3, p, span, a, label {
+    overflow-wrap: anywhere
+}
+
+.inline-style-1 {
+    width: 100%;
+    font-family: 'Inter', system-ui, sans-serif;
+    color: #1A2238;
+    background: #F6F7FA
+}
+
+.inline-style-2 {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E1E5EE
+}
+
+.inline-style-3 {
+    max-width: 1200px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px
+}
+
+.inline-style-4 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #1A2238
+}
+
+.inline-style-5 {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #12306B;
+    color: #F5B400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 18px
+}
+
+.inline-style-6 {
+    display: flex;
+    flex-direction: column
+}
+
+.inline-style-7 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.1
+}
+
+.inline-style-8 {
+    font-size: 12px;
+    color: #55607A
+}
+
+.inline-style-9 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px
+}
+
+.inline-style-10 {
+    color: #2457C5;
+    border-bottom: 2px solid #F5B400
+}
+
+.inline-style-11 {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    background: #12306B;
+    color: #FFFFFF;
+    font-weight: 600;
+    text-decoration: none
+}
+
+.inline-style-12 {
+    max-width: 1200px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding: 40px 24px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 32px
+}
+
+.inline-style-13 {
+    display: flex;
+    flex-direction: column;
+    gap: 8px
+}
+
+.inline-style-14 {
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 40px;
+    line-height: 1.1
+}
+
+.inline-style-15 {
+    margin: 0;
+    color: #55607A;
+    font-size: 17px;
+    line-height: 1.55;
+    max-width: 680px
+}
+
+.inline-style-16 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start
+}
+
+.inline-style-17 {
+    flex: 999 1 560px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px
+}
+
+.inline-style-18 {
+    flex: 1 1 340px;
+    min-width: 0;
+    background: #FFFFFF;
+    border: 1px solid #E1E5EE;
+    border-radius: 14px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px
+}
+
+.inline-style-19 {
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 24px
+}
+
+.inline-style-20 {
+    margin: 0;
+    color: #55607A;
+    font-size: 15px;
+    line-height: 1.5
+}
+
+.inline-style-21 {
+    background: #FFF6DC;
+    border: 1px solid #F1DFA6;
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: #4A3F1A;
+    font-size: 14px;
+    line-height: 1.5
+}
+
+.inline-style-22 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px
+}
+
+.inline-style-23 {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
+    background: #12306B;
+    color: #FFFFFF;
+    font-weight: 600;
+    text-decoration: none
+}
+
+.inline-style-24 {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 8px;
+    font-weight: 600;
+    text-decoration: none
+}
+
+.inline-style-25 {
+    display: flex;
+    flex-direction: column;
+    gap: 16px
+}
+
+.inline-style-26 {
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+.inline-style-27 {
+    font-weight: 600;
+    font-size: 14px
+}
+
+.inline-style-28 {
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border: 1.5px solid #C7CEDD;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px
+}
+
+.inline-style-29 {
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+.inline-style-30 {
+    font-weight: 600;
+    font-size: 14px
+}
+
+.inline-style-31 {
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1.5px solid #C7CEDD;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    background: #FFFFFF
+}
+
+.inline-style-32 {
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+.inline-style-33 {
+    font-weight: 600;
+    font-size: 14px
+}
+
+.inline-style-34 {
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1.5px solid #C7CEDD;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    resize: vertical
+}
+
+.inline-style-35 {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px
+}
+
+.inline-style-36 {
+    font-size: 12px;
+    color: #55607A;
+    margin-left: auto
+}
+
+.inline-style-37 {
+    min-height: 48px;
+    border: 0;
+    border-radius: 10px;
+    background: #12306B;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer
+}
+
+.inline-style-38 {
+    margin-top: 56px;
+    background: #FFFFFF;
+    border-top: 1px solid #E1E5EE
+}
+
+.inline-style-39 {
+    max-width: 1200px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding: 28px 24px;
+    font-size: 14px;
+    color: #55607A
+}

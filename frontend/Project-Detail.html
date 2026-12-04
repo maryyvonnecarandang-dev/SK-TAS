@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <title>Project-Detail</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/Project-Detail-Page.css">
+    <link href="css/Officer-Sidebar.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="inline-style-1">
+        <div class="topbar">
+            <button aria-controls="sidebar" aria-expanded="false" aria-label="Open menu" id="navToggle" type="button">☰</button>
+            <span>SK-TAS</span>
+        </div>
+
+        <div class="scrim" id="scrim"></div>
+        
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="Main.html">
+                <span class="brand-mark">SK</span>
+                <span>SK-TAS</span>
+            </a>
+
+            <nav aria-label="Officer navigation"><a href="Officer-Dashboard.html#dashboard">Dashboard</a>
+                <a href="Officer-Dashboard.html#projects">Projects</a><a href="Record-Expense.html">Record expense</a>
+                <a href="Generate-Report.html">Generate report</a>
+                <a href="Officer-Dashboard.html#budget">Budget overview</a>
+                <a href="Officer-Dashboard.html#receipts">Receipts</a>
+                <a href="Officer-Dashboard.html#suggestions">Suggestions</a>
+                <a href="Officer-Dashboard.html#activity" id="detailActivityNav">Recent Activity</a>
+            </nav>
+
+            <div class="account">
+                <small>Project details</small>
+                <a class="linkbtn" href="Officer-Dashboard.html#projects">All Projects</a>
+            </div>
+        </aside>
+
+        <header class="mobile-head"><a href="Officer-Dashboard.html#projects">SK-TAS · All Projects</a></header>
+
+        <main class="content" id="app"></main>
+
+        <footer class="inline-style-12">
+            <div class="inline-style-13">SK-TAS · Group 2 (SKrrt SKrrt) · Object-Oriented Programming</div>
+        </footer>
+    </div>
+
+    <script src="js/core/sk-core.js"></script>
+    <script src="js/core/SKModels.js"></script>
+    <script src="js/pages/Project-Detail.js" defer></script>
+</body>
+
+</html>

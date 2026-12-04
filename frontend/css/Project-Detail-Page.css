@@ -1,0 +1,153 @@
+*, *::before, *::after {
+    box-sizing: border-box
+}
+
+html, body {
+    margin: 0;
+    max-width: 100%
+}
+
+body {
+    background: #F6F7FA
+}
+
+img, svg {
+    max-width: 100%
+}
+
+h1, h2, h3, p, span, a, label, td, th {
+    overflow-wrap: anywhere
+}
+
+a {
+    color: #2457C5
+}
+
+html {
+    scroll-padding-top: calc(var(--hdr-h, 84px) + 12px)
+}
+
+.navlink {
+    color: #1A2238;
+    text-decoration: none;
+    font-weight: 500
+}
+
+.navlink:hover {
+    color: #2457C5
+}
+
+.btn-p:hover {
+    background: #0C2150
+}
+
+tbody tr:hover {
+    background: #F6F8FC
+}
+
+.inline-style-1 {
+    width: 100%;
+    font-family: 'Inter', system-ui, sans-serif;
+    color: #1A2238;
+    background: #F6F7FA
+}
+
+.inline-style-2 {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E1E5EE
+}
+
+.inline-style-3 {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px
+}
+
+.inline-style-4 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #1A2238
+}
+
+.inline-style-5 {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #12306B;
+    color: #F5B400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 18px
+}
+
+.inline-style-6 {
+    display: flex;
+    flex-direction: column
+}
+
+.inline-style-7 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.1
+}
+
+.inline-style-8 {
+    font-size: 12px;
+    color: #55607A
+}
+
+.inline-style-9 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px
+}
+
+.inline-style-10 {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    background: #12306B;
+    color: #FFFFFF;
+    font-weight: 600;
+    text-decoration: none
+}
+
+.inline-style-11 {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 32px
+}
+
+.inline-style-12 {
+    margin-top: 56px;
+    background: #FFFFFF;
+    border-top: 1px solid #E1E5EE
+}
+
+.inline-style-13 {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 24px;
+    font-size: 14px;
+    color: #55607A
+}

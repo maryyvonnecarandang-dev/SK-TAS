@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <title>Suggestions</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/Suggestions-Page.css">
+</head>
+
+<body>
+    <div class="inline-style-1">
+
+        <!-- Header -->
+        <header class="inline-style-2">
+            <div class="inline-style-3">
+                <a class="inline-style-4" href="Main.html">
+                    <div class="inline-style-5">SK</div>
+                    <div class="inline-style-6">
+                        <span class="inline-style-7">SK-TAS</span>
+                        <span class="inline-style-8">Transparency and Accountability System</span>
+                    </div>
+                </a>
+
+                <nav class="inline-style-9">
+                    <a class="navlink" href="Main.html#projects">Projects</a>
+                    <a class="navlink" href="Main.html#budget">Budget</a>
+                    <a class="navlink inline-style-10" href="Suggestions.html">Suggestions</a>
+                    <a class="navlink" href="Main.html#reports">Reports</a>
+                    <a class="btn-p inline-style-11" href="Login.html" id="authLink">Log in</a>
+                </nav>
+            </div>
+        </header>
+
+        <main class="inline-style-12">
+            <div class="inline-style-13">
+                <h1 class="inline-style-14">Community suggestions</h1>
+                <p class="inline-style-15">Vote on the ideas you want the SK council to prioritize, or propose your own. The most voted ideas help officers decide what to fund next.</p>
+            </div>
+
+            <div class="inline-style-16">
+                <!-- Suggestion list -->
+                <section aria-label="Suggestions" aria-live="polite" class="inline-style-17" id="suggList"></section>
+
+                <!-- Suggest form -->
+                <aside class="inline-style-18">
+                    <h2 class="inline-style-19">Propose a project</h2>
+                    <p class="inline-style-20">Tell the council what your community needs.</p>
+
+                    <div class="inline-style-21" hidden="" id="authNotice">
+                        <span id="authNoticeText"></span>
+
+                        <span class="inline-style-22">
+                            <a class="btn-p inline-style-23" href="Login.html?next=Suggestions.html">Log in</a>
+                            <a class="inline-style-24" href="Register.html?next=Suggestions.html">Register as youth or resident</a>
+                        </span>
+                    </div>
+
+                    <form class="inline-style-25" id="sForm" novalidate="">
+                        <div class="inline-style-26">
+                            <label class="inline-style-27" for="s-title">Project idea</label>
+                            <input aria-describedby="e-title" class="inline-style-28" id="s-title" maxlength="80" name="title" placeholder="e.g. Youth coding class" type="text" />
+                            <span class="err" id="e-title" role="alert"></span>
+                        </div>
+
+                        <div class="inline-style-29">
+                            <label class="inline-style-30" for="s-cat">Category</label>
+
+                            <select aria-describedby="e-category" class="inline-style-31" id="s-cat" name="category">
+                                <option>Education</option>
+                                <option>Sports</option>
+                                <option>Health</option>
+                                <option>Environment</option>
+                                <option>Livelihood</option>
+                                <option>Other</option>
+                            </select>
+
+                            <span class="err" id="e-category" role="alert"></span>
+                        </div>
+
+                        <div class="inline-style-32">
+                            <label class="inline-style-33" for="s-desc">Why is it needed?</label>
+                            <textarea aria-describedby="e-description c-desc" class="inline-style-34" id="s-desc" maxlength="500" name="description" placeholder="Describe the idea and who it helps" rows="4"></textarea>
+                            
+                            <div class="inline-style-35">
+                                <span class="err" id="e-description" role="alert"></span>
+                                <span class="inline-style-36" id="c-desc">0 / 500</span>
+                            </div>
+                        </div>
+                        <button class="btn-p inline-style-37" type="submit">Submit suggestion</button>
+                    </form>
+                </aside>
+            </div>
+        </main>
+
+        <footer class="inline-style-38">
+            <div class="inline-style-39">SK-TAS · Group 2 (SKrrt SKrrt) · Object-Oriented Programming</div>
+        </footer>
+    </div>
+
+    <script src="js/core/sk-core.js"></script>
+    <script src="js/core/SKModels.js"></script>
+    <script src="js/pages/Suggestions.js" defer></script>
+</body>
+
+</html>

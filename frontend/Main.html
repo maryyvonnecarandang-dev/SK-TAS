@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <title>Main</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/Main-Page.css">
+</head>
+
+<body>
+    <div class="inline-style-1">
+
+        <!-- Header -->
+        <header class="inline-style-2">
+            <div class="inline-style-3">
+                <a class="inline-style-4" href="Main.html">
+                    <div class="inline-style-5">SK</div>
+
+                    <div class="inline-style-6">
+                        <span class="inline-style-7">SK-TAS</span>
+                        <span class="inline-style-8">Transparency and Accountability System</span>
+                    </div>
+                </a>
+
+                <nav class="inline-style-9">
+                    <a class="navlink" href="#projects">Projects</a>
+                    <a class="navlink" href="#budget">Budget</a>
+                    <a class="navlink" href="Suggestions.html">Suggestions</a>
+                    <a class="navlink" href="#reports">Reports</a>
+                    <a class="btn-p inline-style-10" href="Login.html" id="authLink">Log in</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Hero -->
+        <section class="inline-style-11">
+            <div class="inline-style-12">
+                <div class="inline-style-13">
+                    <span class="inline-style-14">Barangay [NAME] · SK Term [YEAR–YEAR]</span>
+                    <h1 class="inline-style-15">See where every <span class="inline-style-16">peso</span> of the SK budget goes.</h1>
+                    <p class="inline-style-17">Follow each project from planning to completion, check the receipts, and tell the council what your community needs.</p>
+
+                    <div class="inline-style-18">
+                        <a class="inline-style-19" href="#projects">Browse projects</a>
+                        <a class="inline-style-20" href="Suggestions.html">Suggest a project</a>
+                    </div>
+                </div>
+
+                <div class="inline-style-21">
+                    <span class="inline-style-22">LATEST RECEIPT UPLOADED</span>
+                    <div class="inline-style-23" id="latestReceipt"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Budget overview -->
+        <section class="inline-style-24" id="budget">
+            <div class="inline-style-25">
+                <div class="inline-style-26">
+                    <span class="inline-style-27">Total budget</span>
+                    <span class="inline-style-28" id="kBudget">—</span>
+                </div>
+
+                <div class="inline-style-29">
+                    <span class="inline-style-30">Total spent</span>
+                    <span class="inline-style-31" id="kSpent">—</span>
+                </div>
+
+                <div class="inline-style-32">
+                    <span class="inline-style-33">Remaining funds</span>
+                    <span class="inline-style-34" id="kRemaining">—</span>
+                </div>
+
+                <div class="inline-style-35">
+                    <span class="inline-style-36">Projects this term</span>
+                    <span class="inline-style-37" id="kCount">—</span>
+                </div>
+            </div>
+
+            <div class="inline-style-38">
+                <div class="inline-style-39">
+                    <span class="inline-style-40">Total budget used</span>
+                    <span class="inline-style-41" id="totalUsedText">No data yet</span>
+                </div>
+
+                <div class="inline-style-42">
+                    <div class="inline-style-43" id="totalUsedBar"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects -->
+        <section class="inline-style-44" id="projects">
+            <div class="inline-style-45">
+                <h2 class="inline-style-46">SK Projects</h2>
+                <p class="inline-style-47">Every project moves through five stages. Filter to see what stage each one is in.</p>
+            </div>
+
+            <div class="inline-style-48" id="filters"></div>
+            <div class="inline-style-49" id="projectGrid"></div>
+        </section>
+
+        <!-- Suggest CTA -->
+        <section class="inline-style-50" id="reports">
+            <div class="inline-style-51">
+                <div class="inline-style-52">
+                    <h2 class="inline-style-53">Got an idea for the community?</h2>
+                    <p class="inline-style-54">Propose a project, vote on what matters most, or leave a comment on anything that is unclear. The council reads every suggestion.</p>
+                </div>
+
+                <a class="btn-p inline-style-55" href="Suggestions.html">Share your idea</a>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="inline-style-56">
+            <div class="inline-style-57">
+                <div class="inline-style-58">
+                    <span class="inline-style-59">SDG 11 · Sustainable Cities and Communities</span>
+                    <span class="inline-style-60">SDG 16 · Peace, Justice and Strong Institutions</span>
+                    <span class="inline-style-61">SDG 17 · Partnerships for the Goals</span>
+                </div>
+
+                <span class="inline-style-62">SK-TAS · Group 2 (SKrrt SKrrt) · Object-Oriented Programming</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="js/core/sk-core.js"></script>
+    <script src="js/core/SKModels.js"></script>
+    <script src="js/pages/Main.js" defer></script>
+</body>
+</html>
