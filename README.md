@@ -253,9 +253,10 @@ sequenceDiagram
 
 
 ## Screenshots
-<img width="2048" height="1250" alt="b9a85cfe-2d69-44a8-9f9a-a58209abee71" src="https://github.com/user-attachments/assets/19c06b72-47fa-4110-bfbd-d3195b5e41d4" />
-<img width="2048" height="1248" alt="6845d5d1-e407-4dfc-8dbb-8243e2322d83" src="https://github.com/user-attachments/assets/068c76b1-bb14-4ef0-9f64-fcb4c87b18d6" />
-<img width="2048" height="1247" alt="2465e473-750d-4448-95e0-3ee1edc15b3f" src="https://github.com/user-attachments/assets/7d98c95b-91ca-4aac-987e-d6e948240a63" />
+<img width="935" height="411" alt="Screenshot 2026-12-05 081827" src="https://github.com/user-attachments/assets/b35328e2-4041-4b65-a58b-4282c2cae7e7" />
+<img width="931" height="413" alt="Screenshot 2026-12-05 080911" src="https://github.com/user-attachments/assets/62012529-0d86-40ab-bb1c-3bfa4db2554f" />
+<img width="940" height="404" alt="Screenshot 2026-12-05 081551" src="https://github.com/user-attachments/assets/5e72bb5e-4086-4769-8819-20be14f44c8a" />
+
 
 
 ## Known Limitations
