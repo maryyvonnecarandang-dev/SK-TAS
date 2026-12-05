@@ -11,9 +11,11 @@
     let expenses = [];
 
     const receipts = new Map();
+    const publicReceipts = new Map();
 
     let authorized = false;
     let canManage = false;
+    let canPublish = false;
     let busy = false;
     let ready = false;
     let editingId = null;
@@ -115,7 +117,7 @@
 
                 node.disabled =
                     !authorized ||
-                    !canManage ||
+                    !(node.dataset.publication === 'true' ? canPublish : canManage) ||
                     busy ||
                     !ready ||
                     node.dataset.locked === 'true';
@@ -289,6 +291,73 @@
         renderBudget();
     }
 
+    // Chairperson can publish a separate, manually redacted image.
+    function renderPublication(receipt, expenseId) {
+        const panel = element('div', '', 'receipt-upload');
+        const ids = publicReceipts.get(expenseId);
+        if (!Array.isArray(ids)) {
+            panel.appendChild(element('p', 'Public receipt status unavailable. Refresh records.', 'receipt-warning'));
+            return panel;
+        }
+        const receiptId = String(receipt.receiptId);
+        const path = '/public-receipts/' + encodeURIComponent(receiptId);
+        const published = ids.includes(receiptId);
+        panel.appendChild(element('strong', published ? 'Public copy published' : 'Not published',
+            published ? 'receipt-success' : 'receipt-warning'));
+        if (published) {
+            const view = element('a', 'View public copy');
+            view.href = '/api' + path + '/view';
+            view.target = '_blank';
+            view.rel = 'noopener noreferrer';
+            panel.appendChild(view);
+        }
+        const upload = element('form', '', 'receipt-upload');
+        const file = element('input');
+        file.type = 'file';
+        file.accept = 'image/jpeg,image/png';
+        file.required = true;
+        file.setAttribute('aria-label', 'Select redacted public receipt image');
+        const consent = element('input');
+        consent.type = 'checkbox';
+        consent.required = true;
+        const label = element('label');
+        label.append(consent, document.createTextNode(' I reviewed this separate image and removed private information. Anyone may view or save it.'));
+        const submit = element('button', published ? 'Replace public copy' : 'Publish public copy', 'expense-button primary-action');
+        submit.type = 'submit';
+        [file, consent, submit].forEach(node => node.dataset.publication = 'true');
+        upload.append(element('small', 'Review the original receipt first. Upload a flattened, redacted JPG or PNG (5 MB max). Never upload a receipt containing personal details.', 'expense-muted'), file, label, submit);
+        upload.addEventListener('submit', event => {
+            event.preventDefault();
+            if (!canPublish || busy || !ready || !upload.reportValidity()) return;
+            const selected = file.files[0];
+            if (!selected || !['image/jpeg', 'image/png'].includes(selected.type) || selected.size > MAX_FILE_SIZE) {
+                notify('Select a valid JPG or PNG, maximum 5 MB.', 'error');
+                return;
+            }
+            if (!window.confirm('Publish this reviewed image to everyone?')) return;
+            const data = new FormData();
+            data.append('file', selected);
+            data.append('confirmed', String(consent.checked));
+            run(async () => {
+                await SKApi.request(path, {method: 'POST', body: data});
+                await refreshAfterSave('Public receipt published. Original receipt remains private.');
+            });
+        });
+        panel.appendChild(upload);
+        if (published) {
+            const withdraw = button('Withdraw public copy', 'danger-action', () => {
+                if (!canPublish || busy || !ready || !window.confirm('Withdraw this public copy? Previously saved copies cannot be recalled.')) return;
+                run(async () => {
+                    await SKApi.request(path, {method: 'DELETE'});
+                    await refreshAfterSave('Public copy withdrawn. Original receipt retained.');
+                });
+            });
+            withdraw.dataset.publication = 'true';
+            panel.appendChild(withdraw);
+        }
+        return panel;
+    }
+
     // Render supporting receipt records
     function renderReceipts(expense) {
         const id = String(expense.expenseId);
@@ -365,6 +434,9 @@
                 '/download';
 
             item.append(filename, details, link);
+            if (canPublish) {
+                item.appendChild(renderPublication(receipt, id));
+            }
             box.appendChild(item);
         });
 
@@ -547,6 +619,7 @@
     async function loadRecords() {
         ready = false;
         receipts.clear();
+        publicReceipts.clear();
 
         list.textContent = 'Loading records...';
         $('expenseCount').textContent = '—';
@@ -596,6 +669,14 @@
                     }
 
                     receipts.set(id, null);
+                }
+                if (canPublish) {
+                    try {
+                        const published = await SKApi.request('/public-receipts/expense/' + encodeURIComponent(id));
+                        publicReceipts.set(id, Array.isArray(published) ? published.map(String) : null);
+                    } catch (error) {
+                        publicReceipts.set(id, null);
+                    }
                 }
             }
 
@@ -1029,6 +1110,7 @@
 
             authorized = true;
             canManage = role === 'TREASURER';
+            canPublish = role === 'CHAIRPERSON';
 
             $('whoami').textContent = ROLE_NAMES[role];
             $('accountEmail').textContent = user.email;

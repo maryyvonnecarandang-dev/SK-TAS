@@ -182,6 +182,18 @@ public class SecurityConfig {
                     "/api/officers/*/status"
                 ).hasRole("CHAIRPERSON")
 
+                // Public copies only; original receipt endpoints remain restricted.
+                .requestMatchers(HttpMethod.GET,
+                    "/api/public-receipts/expense/*",
+                    "/api/public-receipts/*/view"
+                ).permitAll()
+                .requestMatchers(HttpMethod.POST,
+                    "/api/public-receipts/*"
+                ).hasRole("CHAIRPERSON")
+                .requestMatchers(HttpMethod.DELETE,
+                    "/api/public-receipts/*"
+                ).hasRole("CHAIRPERSON")
+
                 // Receipt management
                 .requestMatchers(
                     HttpMethod.POST,
