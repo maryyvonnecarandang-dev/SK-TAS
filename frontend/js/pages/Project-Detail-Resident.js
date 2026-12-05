@@ -114,7 +114,7 @@
             project.projectName + ' | SK-TAS';
     }
 
-    function renderExpenses(expenses) {
+    async function renderExpenses(expenses) {
         const list = $('expenseList');
 
         list.replaceChildren();
@@ -125,7 +125,7 @@
             return;
         }
 
-        expenses.forEach(expense => {
+        for (const expense of expenses) {
             const card = element('article', '', 'record');
 
             card.append(
@@ -145,7 +145,29 @@
             );
 
             list.appendChild(card);
-        });
+            const publicBox = element('div', '', 'muted');
+            card.appendChild(publicBox);
+            try {
+                const ids = await SKApi.request('/public-receipts/expense/' + encodeURIComponent(expense.expenseId));
+                if (!Array.isArray(ids)) throw new Error('Invalid public receipt list');
+                if (!ids.length) {
+                    publicBox.textContent = 'No public receipt published.';
+                } else {
+                    publicBox.appendChild(element('p', 'Approved public receipt copies'));
+                    ids.forEach((receiptId, index) => {
+                        const link = element('a', 'View public receipt ' + (index + 1));
+                        link.href = '/api/public-receipts/' + encodeURIComponent(receiptId) + '/view';
+                        link.target = '_blank';
+                        link.rel = 'noopener noreferrer';
+                        const row = element('p');
+                        row.appendChild(link);
+                        publicBox.appendChild(row);
+                    });
+                }
+            } catch (error) {
+                publicBox.textContent = 'Public receipt status unavailable. Refresh to retry.';
+            }
+        }
     }
 
     function renderSummary(summary) {
@@ -314,7 +336,7 @@
             ]);
 
         renderProject(project, budget);
-        renderExpenses(expenses);
+        await renderExpenses(expenses);
         renderSummary(summary);
 
         await loadMyFeedback();
