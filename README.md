@@ -27,7 +27,7 @@ SK-TAS addresses this concern by providing a central platform where the public c
 | **Residents** | Browse public projects and suggestions; submit suggestions, vote, and provide project feedback after logging in. |
 | **SK Chairperson** | Manage projects, manage officer accounts, review suggestions, view audit records, and access financial anomaly information. |
 | **SK Treasurer** | Record and manage expenses, upload receipts, and access budget and financial information. |
-| **SK Secretary** | Access permitted financial reports, expense records, receipts, and project feedback information. |
+| **SK Secretary** | View authorized financial reports, expense records, and original supporting receipts|
 | **SK Kagawad** | Access the officer dashboard according to assigned role permissions. |
 
 ---
